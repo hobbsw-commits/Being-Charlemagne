@@ -1,0 +1,3897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Being Charlemagne: An Interactive Historical Simulation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b1e1e;
+            --primary-dark: #5c1111;
+            --secondary: #b8860b;
+            --accent: #d4af37;
+            --bg: #f4f0e6;
+            --card-bg: #fffdf9;
+            --text: #2c251e;
+            --border: #d2c1a5;
+            --gold-gradient: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #b8860b 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Crimson Pro', 'Georgia', 'Times New Roman', serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(rgba(184, 134, 11, 0.12) 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text);
+            line-height: 1.6;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        h1, h2, h3, h4, .cinzel, .btn, .hud, .subtitle {
+            font-family: 'Cinzel', 'Georgia', serif;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 940px;
+            background: var(--card-bg);
+            border: 8px double var(--secondary);
+            border-radius: 14px;
+            box-shadow: 0 12px 35px rgba(35, 29, 24, 0.18);
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Teacher Setup Trigger Button */
+        .teacher-trigger-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .btn-music-toggle {
+            background: #faf5eb;
+            color: var(--primary-dark);
+            border: 1.5px solid var(--secondary);
+            padding: 6px 14px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-music-toggle:hover {
+            background: var(--accent);
+            color: #231d18;
+        }
+
+        .btn-music-toggle.playing {
+            background: #231d18;
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .btn-teacher-setup {
+            background: #231d18;
+            color: var(--accent);
+            border: 1.5px solid var(--accent);
+            padding: 6px 14px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-teacher-setup:hover {
+            background: var(--primary-dark);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        /* Status Bar / HUD */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #231d18;
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            border: 2px solid var(--accent);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .hud-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.88rem;
+        }
+
+        .hud-value {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background: #3a3128;
+            height: 7px;
+            border-radius: 4px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--gold-gradient);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Imagery */
+        .scene-image-container {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            max-height: 400px;
+            border: 3px solid var(--secondary);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+            background: #2c251e;
+        }
+
+        .scene-image {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .advisor-portrait-container {
+            width: 180px;
+            height: 240px;
+            border: 3px solid var(--accent);
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 0 auto 15px auto;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.18);
+            background: #2c251e;
+        }
+
+        .advisor-portrait {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            object-position: top center;
+        }
+
+        /* Typography & Structure */
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            font-size: 2.2rem;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #66523c;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            margin-bottom: 22px;
+            font-weight: 700;
+        }
+
+        h2 {
+            color: var(--primary-dark);
+            font-size: 1.45rem;
+            margin-bottom: 14px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+        }
+
+        p {
+            margin-bottom: 14px;
+            font-size: 1.12rem;
+        }
+
+        /* Buttons & Choices */
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+            border-bottom: 3px solid var(--primary-dark);
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-gold {
+            background: var(--gold-gradient);
+            color: #231d18;
+            border-bottom: 3px solid #8b6508;
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        .btn-secondary {
+            background: #5c5346;
+            border-bottom: 3px solid #3d372e;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #463f35;
+        }
+
+        .choice-card {
+            background: #fffdf9;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 15px 18px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            font-size: 1.08rem;
+        }
+
+        .choice-card:hover {
+            border-color: var(--primary);
+            background: #fff8ee;
+            transform: translateX(3px);
+        }
+
+        .choice-card.selected-choice {
+            border-color: var(--primary);
+            background: #fdf3ee;
+            box-shadow: 0 0 0 2px rgba(139, 30, 30, 0.2);
+        }
+
+        .choice-card input {
+            margin-top: 5px;
+            transform: scale(1.25);
+            accent-color: var(--primary);
+        }
+
+        /* Advisor Council Hub */
+        .council-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+            margin-bottom: 22px;
+        }
+
+        .advisor-card {
+            background: #faf5eb;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .advisor-card:hover {
+            border-color: var(--accent);
+            background: #fff9ee;
+            box-shadow: 0 4px 12px rgba(184, 134, 11, 0.18);
+            transform: translateY(-2px);
+        }
+
+        .advisor-card.consulted {
+            border-color: #2e6930;
+            background: #f4faf4;
+        }
+
+        .advisor-card.consulted::after {
+            content: "✓ Heard";
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #2e6930;
+            background: #e1f2e1;
+            padding: 1px 6px;
+            border-radius: 999px;
+            border: 1px solid #9cc79c;
+        }
+
+        .advisor-thumb {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            border: 2px solid var(--secondary);
+            object-fit: cover;
+            object-position: top;
+            flex-shrink: 0;
+            background: #2c251e;
+        }
+
+        .advisor-info h4 {
+            font-size: 0.95rem;
+            color: var(--primary-dark);
+            margin-bottom: 2px;
+        }
+
+        .advisor-info span {
+            font-family: 'Crimson Pro', serif;
+            font-size: 0.85rem;
+            color: #6b5844;
+            font-weight: 600;
+            display: block;
+        }
+
+        /* Outcome Display */
+        .outcome-box {
+            background: #fff9ee;
+            border: 2px solid var(--accent);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .historical-match-badge {
+            background: #2e6930;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .historical-diff-badge {
+            background: #8b5a00;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .relic-unlock {
+            background: linear-gradient(90deg, #2b2214, #4a3b22);
+            border: 1.5px solid var(--accent);
+            color: #fff;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .relic-unlock-img {
+            width: 88px;
+            height: 88px;
+            border-radius: 8px;
+            border: 2px solid var(--accent);
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #17120e;
+        }
+
+        .relic-icon {
+            font-size: 1.25rem;
+        }
+
+        /* Relic Shelf */
+        .relic-shelf {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+            padding: 8px;
+            background: #1a1511;
+            border: 1px dashed #6b5638;
+            border-radius: 6px;
+        }
+
+        .relic-badge {
+            background: #2c251e;
+            color: #d4af37;
+            padding: 4px 10px 4px 5px;
+            border-radius: 6px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            border: 1px solid #d4af37;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .relic-badge-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            object-fit: cover;
+            border: 1px solid #a88725;
+            background: #17120e;
+        }
+
+        /* Styles Selection */
+        .styles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+            margin: 20px 0;
+        }
+
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin: 14px 0 24px 0;
+        }
+
+        .style-option {
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .style-option:hover, .style-option.selected {
+            border-color: var(--primary);
+            box-shadow: 0 5px 16px rgba(139, 30, 30, 0.22);
+            transform: translateY(-2px);
+        }
+
+        .style-option.selected {
+            background: #fff9f0;
+            outline: 2px solid var(--primary);
+        }
+
+        .style-option img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            object-position: top;
+            background: #2c251e;
+        }
+
+        /* Outfitted Final Avatar Showcase */
+        .final-legacy-showcase {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 22px;
+            background: #231d18;
+            color: #fff;
+            border: 3px solid var(--accent);
+            border-radius: 12px;
+            padding: 22px;
+            margin: 22px 0;
+            align-items: start;
+        }
+
+        .outfitted-avatar-frame {
+            background: #17120e;
+            border: 3px solid var(--accent);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+        }
+
+        .outfitted-avatar-frame img {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+            object-position: top;
+            border-radius: 6px;
+            border: 1.5px solid #6b5638;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .outfitted-regalia-chips {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .regalia-chip {
+            background: #2e2419;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            padding: 4px 8px 4px 4px;
+            font-size: 0.72rem;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .regalia-chip img {
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            object-fit: cover;
+            margin: 0;
+            border: 1px solid var(--accent);
+        }
+
+        .charlemagne-summary-box {
+            background: #faf5eb;
+            border: 2px solid var(--secondary);
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin: 20px 0;
+        }
+
+        .charlemagne-summary-box h3 {
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+            font-size: 1.15rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+        }
+
+        /* Side-by-Side Study Notes Comparison Chart */
+        .comparison-study-section {
+            background: #fffdf9;
+            border: 2.5px solid var(--secondary);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 22px 0;
+            box-shadow: 0 4px 14px rgba(35, 29, 24, 0.08);
+        }
+
+        .comparison-study-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+        }
+
+        .comparison-study-header h3 {
+            color: var(--primary-dark);
+            font-size: 1.18rem;
+            margin: 0;
+        }
+
+        .comparison-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .comparison-study-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.98rem;
+        }
+
+        .comparison-study-table th {
+            background: #231d18;
+            color: var(--accent);
+            border: 1.5px solid #6b5638;
+            padding: 12px 10px;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        .comparison-col-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .comparison-col-avatar {
+            width: 48px;
+            height: 58px;
+            border-radius: 6px;
+            border: 1.5px solid var(--accent);
+            object-fit: cover;
+            object-position: top;
+            flex-shrink: 0;
+            background: #17120e;
+        }
+
+        .comparison-study-table td {
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            vertical-align: top;
+            background: #fff;
+        }
+
+        .comparison-study-table tr:nth-child(even) td {
+            background: #faf6ee;
+        }
+
+        .comparison-match-pill {
+            display: inline-block;
+            font-family: 'Cinzel', serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-bottom: 5px;
+        }
+
+        .comparison-match-pill.match {
+            background: #e1f2e1;
+            color: #2e6930;
+            border: 1px solid #9cc79c;
+        }
+
+        .comparison-match-pill.alt {
+            background: #fdf3e1;
+            color: #8b5a00;
+            border: 1px solid #e0be7d;
+        }
+
+        @media (max-width: 720px) {
+            .final-legacy-showcase {
+                grid-template-columns: 1fr;
+            }
+            .outfitted-avatar-frame {
+                max-width: 260px;
+                margin: 0 auto;
+            }
+        }
+
+        .style-option:hover, .style-option.selected {
+            border-color: var(--primary);
+            box-shadow: 0 5px 16px rgba(139, 30, 30, 0.22);
+            transform: translateY(-2px);
+        }
+
+        .style-option.selected {
+            background: #fff9f0;
+            outline: 2px solid var(--primary);
+        }
+
+        .style-option img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            object-position: top;
+            background: #2c251e;
+        }
+
+        .style-content {
+            padding: 15px;
+            text-align: center;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .style-content h3 {
+            font-size: 1.15rem;
+            color: var(--primary-dark);
+            margin-bottom: 6px;
+        }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.08rem;
+            color: var(--text);
+        }
+
+        textarea:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Inline Alert Banner (replaces alert()) */
+        .inline-alert {
+            background: #fdecea;
+            border: 1.5px solid #d93025;
+            color: #8b1e1e;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            font-size: 1rem;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ===================================================================== */
+        /* TEACHER IMAGE BUNDLER MODAL                                           */
+        /* ===================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(20, 16, 13, 0.82);
+            backdrop-filter: blur(3px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .bundler-modal {
+            background: var(--card-bg);
+            border: 4px solid var(--secondary);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 880px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .bundler-header {
+            background: #231d18;
+            color: #fff;
+            padding: 16px 22px;
+            border-bottom: 2px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bundler-header h2 {
+            color: var(--accent);
+            border: none;
+            margin: 0;
+            padding: 0;
+            font-size: 1.25rem;
+        }
+
+        .bundler-close {
+            background: transparent;
+            border: 1px solid #6b5638;
+            color: #fff;
+            font-size: 1.1rem;
+            width: 34px;
+            height: 34px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .bundler-close:hover {
+            background: var(--primary);
+        }
+
+        .bundler-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .bundler-instructions {
+            background: #faf5eb;
+            border-left: 4px solid var(--secondary);
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 18px;
+            font-size: 1rem;
+        }
+
+        .bundler-section-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 18px 0 10px 0;
+            padding-bottom: 4px;
+            border-bottom: 1.5px solid var(--border);
+        }
+
+        .bundler-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+            gap: 12px;
+        }
+
+        .bundler-slot {
+            background: #fff;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bundler-slot.loaded {
+            border-color: #2e6930;
+            background: #f6fbf6;
+        }
+
+        .bundler-thumb {
+            width: 56px;
+            height: 68px;
+            border-radius: 6px;
+            border: 1.5px solid var(--secondary);
+            object-fit: cover;
+            object-position: top;
+            background: #2c251e;
+            flex-shrink: 0;
+        }
+
+        .bundler-slot-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .bundler-slot-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .bundler-slot-status {
+            font-size: 0.78rem;
+            color: #6b5844;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .bundler-slot.loaded .bundler-slot-status {
+            color: #2e6930;
+            font-weight: 700;
+        }
+
+        .file-label-btn {
+            display: inline-block;
+            background: #efe6d5;
+            border: 1px solid var(--secondary);
+            color: #231d18;
+            font-family: 'Cinzel', serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .file-label-btn:hover {
+            background: var(--accent);
+        }
+
+        .bundler-footer {
+            background: #faf5eb;
+            border-top: 2px solid var(--border);
+            padding: 14px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        /* ===================================================================== */
+        /* MESSENGER DISASTER & INTERACTIVE MINI-GAME STYLES                     */
+        /* ===================================================================== */
+        .messenger-banner {
+            background: linear-gradient(135deg, #5c1111 0%, #2b1414 100%);
+            border: 3px solid var(--accent);
+            color: #fff;
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 6px 18px rgba(92, 17, 17, 0.25);
+        }
+
+        .messenger-seal {
+            font-size: 2.6rem;
+            background: #231d18;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .minigame-wrapper {
+            background: #1a1511;
+            border: 3px solid var(--secondary);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 14px 0;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.28);
+        }
+
+        .minigame-hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #231d18;
+            color: var(--accent);
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #6b5638;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        #royal-minigame-canvas {
+            width: 100%;
+            height: 360px;
+            display: block;
+            border-radius: 8px;
+            border: 2px solid var(--accent);
+            background: #2c3e50;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .minigame-controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            gap: 10px;
+            flex-wrap: wrap;
+            color: #e5d5c0;
+            font-size: 0.92rem;
+        }
+
+        .touch-pad {
+            display: flex;
+            gap: 8px;
+        }
+
+        .touch-btn {
+            background: #2c251e;
+            color: var(--accent);
+            border: 1.5px solid var(--accent);
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .touch-btn:active {
+            background: var(--accent);
+            color: #231d18;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 8px;
+            }
+            .game-container {
+                padding: 16px;
+                border-width: 5px;
+            }
+            h1 { font-size: 1.55rem; }
+            h2 { font-size: 1.2rem; }
+            .council-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <!-- Top Control Bar (Music Toggle + Discreet Teacher Setup) -->
+    <div class="teacher-trigger-bar">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="btn-music-toggle" class="btn-music-toggle" onclick="toggleMedievalMusic()">
+                🎵 Medieval Music: Off
+            </button>
+            <button type="button" id="btn-return-final" class="btn-music-toggle hidden" onclick="returnToFinalScreen()">
+                👑 Return to Final Legacy Screen
+            </button>
+            <button type="button" id="btn-play-minigame-top" class="btn-music-toggle hidden" onclick="openMiniGameScreen('treasury', true)">
+                🏹 Replay Crisis Mini-Games
+            </button>
+        </div>
+        <div id="teacher-bar">
+            <button type="button" class="btn-teacher-setup" onclick="openBundlerModal()">
+                ⚙️ Teacher Setup: Bundle Images (<span id="bundled-count-badge">0 / 27</span>)
+            </button>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <h1>Being Charlemagne</h1>
+    <div class="subtitle">An Interactive Historical Simulation</div>
+
+    <!-- HUD -->
+    <div id="hud" class="hud hidden">
+        <div class="hud-item">
+            👤 Ruler: <span id="hud-name" class="hud-value">-</span>
+        </div>
+        <div class="hud-item">
+            👑 Outlook: <span id="hud-style" class="hud-value">-</span>
+        </div>
+        <div class="hud-item">
+            🏆 Empire Points: <span id="hud-points" class="hud-value">0</span>
+        </div>
+        <div class="hud-item">
+            📅 Year: <span id="hud-year" class="hud-value">768 AD</span>
+        </div>
+        <div class="progress-bar-container">
+            <div id="hud-progress" class="progress-bar"></div>
+        </div>
+        <div id="hud-relics" class="relic-shelf hidden"></div>
+    </div>
+
+    <!-- Screen 1: Registration & Welcome -->
+    <div id="screen-welcome" class="screen">
+        <div class="scene-image-container">
+            <img data-img-key="titleCover" src="" class="scene-image" alt="Being Charlemagne Cover">
+        </div>
+        <h2>Step Into the Shoes of Charlemagne</h2>
+        <p>Welcome, ruler! In this interactive historical simulation, you will step into the shoes of one of the most influential leaders in European history—Charlemagne, King of the Franks and Emperor of the West.</p>
+        <p><strong>HOW TO PLAY:</strong><br>
+        • Consult your royal advisors individually before making each choice—their historical perspectives can help you rule wisely and earn a higher Legacy Rank.<br>
+        • Face the tough dilemmas of military conquest, religious unity, and cultural revival.<br>
+        • See immediately whether your decision matches what Charlemagne actually did in history!</p>
+        
+        <div style="margin: 22px 0;">
+            <label for="student-name" style="font-weight: bold; display: block; margin-bottom: 6px; font-size: 1.05rem;">Student First &amp; Last Name:</label>
+            <input type="text" id="student-name" placeholder="e.g., Jordan Taylor">
+        </div>
+        <div id="welcome-alert" class="inline-alert hidden"></div>
+        <button type="button" class="btn btn-gold" onclick="startIntro()">Begin Your Reign →</button>
+    </div>
+
+    <!-- Screen 2: Historical Intro -->
+    <div id="screen-intro" class="screen hidden">
+        <div class="scene-image-container">
+            <img data-img-key="titleCover" src="" class="scene-image" alt="Charlemagne Enthroned">
+        </div>
+        <h2>Who Was Charlemagne?</h2>
+        <p>Charlemagne ruled a vast empire in the 8th and 9th centuries, stretching across much of Western Europe. His reign marked a major turning point, shaping the future of the continent for centuries to come.</p>
+        <p>Born around 747, Charlemagne was the grandson of Charles Martel and the son of Pepin the Short. When Charlemagne became King of the Franks in 768, he inherited a powerful kingdom, but soon embarked on conquests and deep cultural, educational, and religious reforms—sparking the <strong>Carolingian Renaissance</strong>.</p>
+        <p>In the year 800, Pope Leo III crowned him Emperor in Rome, reviving the idea of the Western Roman Empire. As ruler, you must decide how to balance sword, scripture, and courtly counsel.</p>
+        <button type="button" class="btn" onclick="goToCharacterCreation()">Continue to Character Creation →</button>
+    </div>
+
+    <!-- Screen 3: Character Creation -->
+    <div id="screen-char-create" class="screen hidden">
+        <h2>Step 1: Choose Your Frankish Ruler Avatar</h2>
+        <p>Select your royal persona to represent your reign throughout the Carolingian Empire and on your final outfitted legacy portrait.</p>
+
+        <div class="avatar-grid">
+            <div class="style-option" onclick="selectAvatar('Male', this)">
+                <img data-img-key="avatarMale" src="" alt="Male Frankish Ruler">
+                <div class="style-content">
+                    <div>
+                        <h3>Male Frankish Ruler</h3>
+                        <p style="font-size: 0.95rem; text-align: center;">Sovereign King of the Franks in royal tunic, fur mantle, and sword belt.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="style-option" onclick="selectAvatar('Female', this)">
+                <img data-img-key="avatarFemale" src="" alt="Female Frankish Ruler">
+                <div class="style-content">
+                    <div>
+                        <h3>Female Frankish Ruler</h3>
+                        <p style="font-size: 0.95rem; text-align: center;">Sovereign Queen of the Franks in embroidered crimson gown, circlet, and cloak.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2>Step 2: Choose Your Leadership Style</h2>
+        <p>Establish your royal philosophy. Matching your starting style to your final legacy choice at the end of the simulation grants a <strong>+1 Bonus Point</strong>!</p>
+        
+        <div class="styles-grid">
+            <div class="style-option" onclick="selectStyle('Strategist', this)">
+                <img data-img-key="styleStrategist" src="" alt="The Strategist">
+                <div class="style-content">
+                    <div>
+                        <h3>The Strategist</h3>
+                        <p style="font-size: 0.95rem; text-align: center;">Focus on military conquests, expansion, and border security.</p>
+                    </div>
+                    <div style="font-size: 0.85rem; color: #8b1e1e; font-weight: bold; margin-top: 8px;">Starting Relic: Joyeuse Sword ⚔️</div>
+                </div>
+            </div>
+            <div class="style-option" onclick="selectStyle('Scholar', this)">
+                <img data-img-key="styleScholar" src="" alt="The Scholar">
+                <div class="style-content">
+                    <div>
+                        <h3>The Scholar</h3>
+                        <p style="font-size: 0.95rem; text-align: center;">Focus on educational, cultural, and scriptural reforms.</p>
+                    </div>
+                    <div style="font-size: 0.85rem; color: #8b1e1e; font-weight: bold; margin-top: 8px;">Starting Relic: Royal Gospel Book 📜</div>
+                </div>
+            </div>
+            <div class="style-option" onclick="selectStyle('Diplomat', this)">
+                <img data-img-key="styleDiplomat" src="" alt="The Diplomat">
+                <div class="style-content">
+                    <div>
+                        <h3>The Diplomat</h3>
+                        <p style="font-size: 0.95rem; text-align: center;">Focus on alliances, negotiations, and political treaties.</p>
+                    </div>
+                    <div style="font-size: 0.85rem; color: #8b1e1e; font-weight: bold; margin-top: 8px;">Starting Relic: Imperial Seal Ring 💍</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="char-create-alert" class="inline-alert hidden"></div>
+        <button type="button" class="btn btn-gold" id="btn-confirm-style" style="width: 100%;" onclick="launchSimulation()">Take the Throne →</button>
+    </div>
+
+    <!-- Screen 4: Advisor Council Hub (The "Be Washington" War Room) -->
+    <div id="screen-hub" class="screen hidden">
+        <div class="scene-image-container">
+            <img id="hub-scene-img" src="" class="scene-image" alt="Scenario Scene">
+        </div>
+        <h2 id="hub-title">Scenario</h2>
+        <p id="hub-description"></p>
+        
+        <div style="background: #fff8ee; border: 1.5px solid var(--border); padding: 12px 16px; border-radius: 8px; font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <span>🏰 War Room: Consult at least <strong>3 advisors</strong> below to unlock your royal decision.</span>
+            <span id="hub-consulted-badge" style="color: var(--primary-dark); font-family: 'Cinzel', serif; font-size: 0.85rem;">Consulted: 0 / 3 Required</span>
+        </div>
+
+        <div id="advisor-grid" class="council-grid"></div>
+
+        <div id="hub-lock-notice" style="text-align: center; font-size: 0.98rem; color: #8b1e1e; font-weight: 700; margin-top: 12px;">
+            🔒 Hear counsel from at least 3 advisors before making your decree.
+        </div>
+
+        <div style="text-align: center; margin-top: 14px; border-top: 2px solid var(--border); padding-top: 18px;">
+            <button type="button" id="btn-go-decision" class="btn btn-gold" style="font-size: 1.05rem; padding: 14px 28px;" disabled onclick="goToDecisionPage()">
+                🔒 Consult 3 Advisors to Decide
+            </button>
+        </div>
+    </div>
+
+    <!-- Screen 4B: Random Royal Messenger Crisis Event -->
+    <div id="screen-messenger" class="screen hidden">
+        <div class="messenger-banner">
+            <div class="messenger-seal">📯</div>
+            <div>
+                <div class="cinzel" style="color: var(--accent); font-size: 0.85rem; letter-spacing: 1.5px; font-weight: 700;">URGENT DISPATCH FROM THE FRONTIER</div>
+                <h2 id="messenger-title" style="color: #fff; border: none; margin: 2px 0 0 0; padding: 0; font-size: 1.35rem;">A Royal Messenger Arrives!</h2>
+            </div>
+        </div>
+        <p id="messenger-desc" style="font-size: 1.15rem; background: #fff9ee; border: 1.5px solid var(--border); padding: 16px; border-radius: 8px;"></p>
+        <p style="font-weight: 700; color: var(--primary-dark); font-size: 1.12rem;">How do you respond to this sudden crisis?</p>
+        <div id="messenger-choices"></div>
+        <div id="messenger-result" class="outcome-box hidden" style="margin-top: 16px;">
+            <p id="messenger-result-text" style="margin-bottom: 12px; font-size: 1.12rem;"></p>
+            <button type="button" class="btn btn-gold" onclick="finishMessengerEvent()">Continue Reign →</button>
+        </div>
+    </div>
+
+    <!-- Screen 4C: Interactive Treasury & Archery Mini-Game -->
+    <div id="screen-minigame" class="screen hidden">
+        <div class="messenger-banner" style="margin-bottom: 14px;">
+            <div class="messenger-seal" id="minigame-seal">🪙</div>
+            <div>
+                <div class="cinzel" style="color: var(--accent); font-size: 0.85rem; letter-spacing: 1.5px; font-weight: 700;" id="minigame-kicker">EMERGENCY CRISIS MANAGEMENT</div>
+                <h2 id="minigame-title" style="color: #fff; border: none; margin: 2px 0 0 0; padding: 0; font-size: 1.35rem;">🪙 Royal Treasury Crisis: Side-Scrolling Coin Run</h2>
+            </div>
+        </div>
+        <p id="minigame-intro" style="font-size: 1.08rem;">
+            Before your next imperial decree, gather silver <em>denarii</em> coins across the palace ramparts before time runs out!
+        </p>
+
+        <div id="minigame-mode-switcher" class="hidden" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+            <button type="button" id="btn-mode-treasury" class="btn btn-gold" style="padding: 8px 16px; font-size: 0.85rem;" onclick="switchFreePlayMode('treasury')">🪙 Treasury Coin Platformer</button>
+            <button type="button" id="btn-mode-archery" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.85rem;" onclick="switchFreePlayMode('archery')">🏹 Frontier Invader Archery</button>
+        </div>
+
+        <div class="minigame-wrapper">
+            <div class="minigame-hud">
+                <span>⏱️ Time: <span id="mg-timer" style="color:#fff;">25s</span></span>
+                <span id="mg-primary-stat">🪙 Coins Collected: <span id="mg-coins" style="color:#fff;">0</span></span>
+                <span>⭐ Score: <span id="mg-score" style="color:#fff;">0</span></span>
+            </div>
+            <canvas id="royal-minigame-canvas"></canvas>
+            <div class="minigame-controls-bar">
+                <span id="mg-controls-hint"><strong>Controls:</strong> ⬅️➡️ / A-D to Run • ⬆️ / W / Space to Jump across platforms</span>
+                <div class="touch-pad" id="mg-touch-pad">
+                    <button type="button" class="touch-btn" onmousedown="mgKeys.left=true" onmouseup="mgKeys.left=false" ontouchstart="mgKeys.left=true" ontouchend="mgKeys.left=false">◀ Left</button>
+                    <button type="button" class="touch-btn" onclick="triggerMiniGameJump()">▲ Jump</button>
+                    <button type="button" class="touch-btn" onmousedown="mgKeys.right=true" onmouseup="mgKeys.right=false" ontouchstart="mgKeys.right=true" ontouchend="mgKeys.right=false">Right ▶</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="minigame-start-bar" style="text-align: center; margin-top: 14px;">
+            <button type="button" id="btn-start-mg-round" class="btn btn-gold" style="font-size: 1.05rem; padding: 13px 28px;" onclick="startMiniGameRound()">
+                🪙 Start 25-Second Treasury Run
+            </button>
+        </div>
+
+        <div id="minigame-summary-box" class="outcome-box hidden" style="margin-top: 14px;">
+            <h3 style="color: var(--primary-dark); margin-bottom: 6px;">Crisis Response Complete!</h3>
+            <p id="minigame-summary-text" style="margin-bottom: 14px; font-size: 1.12rem;"></p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-gold" id="btn-minigame-continue" onclick="finishMiniGame()">Proceed to Next Chapter →</button>
+                <button type="button" class="btn btn-secondary hidden" id="btn-minigame-replay-again" onclick="startMiniGameRound()">🔄 Play This Mini-Game Again</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 5: Individual Advisor Consultation -->
+    <div id="screen-advisor" class="screen hidden">
+        <div class="advisor-portrait-container">
+            <img id="advisor-img" src="" class="advisor-portrait" alt="Advisor Portrait">
+        </div>
+        <h2 id="advisor-name" style="text-align: center; border: none; margin-bottom: 2px;">Advisor Name</h2>
+        <div id="advisor-title" style="text-align: center; font-size: 0.85rem; text-transform: uppercase; color: #7c6853; letter-spacing: 1.5px; margin-bottom: 18px; font-weight: bold;">Title</div>
+        
+        <div style="background: #fffdf9; border: 2px solid var(--secondary); padding: 24px; border-radius: 10px; font-style: italic; font-size: 1.25rem; text-align: center; position: relative; margin-bottom: 24px; box-shadow: inset 0 2px 8px rgba(0,0,0,0.06);">
+            “<span id="advisor-quote"></span>”
+        </div>
+        
+        <div style="text-align: center;">
+            <button type="button" class="btn btn-secondary" onclick="returnToHub()">← Return to War Room</button>
+        </div>
+    </div>
+
+    <!-- Screen 6: Decision Making -->
+    <div id="screen-decision" class="screen hidden">
+        <h2 id="decision-title">Make Your Decision</h2>
+        <p id="decision-prompt" style="font-weight: bold; font-size: 1.18rem; color: var(--primary-dark);"></p>
+        
+        <div id="choices-container"></div>
+        
+        <div style="margin-top: 18px;">
+            <label for="decision-justification" style="font-weight: bold; display: block; margin-bottom: 6px; font-size: 1.05rem;">
+                Justify Your Decision (Explain why you made this choice and which advisor(s) influenced you):
+            </label>
+            <textarea id="decision-justification" rows="3" placeholder="Write 1–3 sentences explaining your reasoning..."></textarea>
+        </div>
+
+        <div id="decision-alert" class="inline-alert hidden"></div>
+        
+        <div class="flex-between">
+            <button type="button" class="btn btn-secondary" onclick="returnToHub()">← Back to Advisors</button>
+            <button type="button" class="btn btn-gold" id="btn-submit-decision" onclick="submitDecision()">Commit Choice →</button>
+        </div>
+    </div>
+
+    <!-- Screen 7: Historical Reveal / Feedback -->
+    <div id="screen-outcome" class="screen hidden">
+        <h2 id="outcome-heading">Decision Outcome</h2>
+        <div id="outcome-badge-container"></div>
+        
+        <div class="outcome-box">
+            <p id="outcome-text" style="font-size: 1.15rem; margin-bottom: 0;"></p>
+            <div id="relic-unlock-box" class="relic-unlock hidden">
+                <img id="relic-unlock-img" src="" class="relic-unlock-img" alt="Unlocked Relic">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                        <span class="relic-icon" id="relic-emoji">👑</span>
+                        <strong class="cinzel" style="color: var(--accent);">RELIC UNLOCKED:</strong>
+                        <span id="relic-name" style="font-weight: 700;"></span>
+                    </div>
+                    <div style="font-size: 0.92rem; opacity: 0.92;">Added to your Imperial Treasury &amp; outfitted on your Sovereign Avatar!</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="background: #eef5ee; border: 1.5px solid #b5d4b5; padding: 14px 18px; border-radius: 8px; margin-bottom: 22px; font-size: 1.08rem;">
+            <strong style="color: #2e6930;">★ Points Awarded:</strong> <span id="outcome-points" style="font-weight: 700;"></span>
+        </div>
+
+        <button type="button" class="btn btn-gold" id="btn-advance-game" onclick="advanceGame()">Next Chapter →</button>
+    </div>
+
+    <!-- Screen 8: Ending & Evaluation -->
+    <div id="screen-ending" class="screen hidden">
+        <div class="scene-image-container">
+            <img id="ending-img" src="" class="scene-image" alt="Ending Scene">
+        </div>
+        <h2 id="ending-title">Ending</h2>
+        <p id="ending-text" style="font-size: 1.15rem;"></p>
+        
+        <div class="final-legacy-showcase">
+            <div class="outfitted-avatar-frame">
+                <img id="ending-avatar-img" src="" alt="Your Outfitted Frankish Ruler">
+                <div class="cinzel" style="color: var(--accent); font-size: 0.85rem; font-weight: 700;" id="ending-avatar-caption">Outfitted Sovereign</div>
+            </div>
+            <div>
+                <h3 style="color: var(--accent); font-size: 1.1rem; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px;">Final Evaluation &amp; Legacy Ranking</h3>
+                <div class="cinzel" style="font-size: 1.45rem; font-weight: 800; color: white; margin-bottom: 6px;" id="legacy-rank-title"></div>
+                <p id="legacy-score-summary" style="margin-bottom: 14px; font-size: 1.05rem; color: #e5d5c0;"></p>
+                <div style="border-top: 1px solid #4a3e33; padding-top: 12px;">
+                    <strong class="cinzel" style="font-size: 0.88rem; color: var(--accent);">Outfitted Imperial Regalia &amp; Relics:</strong>
+                    <div id="ending-relics" class="relic-shelf" style="background: transparent; border: none; padding: 6px 0 0 0;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="charlemagne-summary-box">
+            <h3>📜 Historical Summary: The Legacy of Charlemagne (742–814 AD)</h3>
+            <p style="margin-bottom: 10px;">Through 46 years of rule (768–814 AD), Charlemagne unified Western Europe for the first time since the fall of the Western Roman Empire. His 32-year <strong>Saxon Wars</strong> permanently brought northern Germany into the Frankish realm, while his conquest of the Lombards in 774 secured northern Italy and protected the Papacy.</p>
+            <p style="margin-bottom: 10px;">On <strong>Christmas Day, 800 AD</strong>, Pope Leo III crowned Charlemagne <em>Emperor of the Romans</em> in Rome—reviving the imperial title in the West while Charlemagne fiercely guarded his royal independence. To govern his vast empire, he paired noble counts and bishops as traveling royal inspectors (<em>Missi Dominici</em>) to enforce standardized laws.</p>
+            <p style="margin-bottom: 0;">During the <strong>Carolingian Renaissance</strong>, Charlemagne partnered with scholars like Alcuin of York to mandate cathedral and monastery schools, develop clear lowercase writing (<em>Carolingian minuscule</em>), and preserve thousands of ancient texts. Although his grandsons later divided the realm in the Treaty of Verdun (843 AD), Charlemagne's cultural, legal, and political foundations earned him the enduring title <strong>“Father of Europe” (<em>Karolus Magnus</em>)</strong>.</p>
+        </div>
+
+        <!-- Side-by-Side Comparison Study Chart -->
+        <div class="comparison-study-section" id="study-notes-chart-section">
+            <div class="comparison-study-header">
+                <div>
+                    <h3>📒 Study Notes Chart: Your Reign vs. Historical Charlemagne</h3>
+                    <div style="font-size: 0.95rem; color: #5c4d3c; margin-top: 3px;">
+                        Save or print this chart to use as your study guide comparing your decisions to what Charlemagne actually did.
+                    </div>
+                </div>
+                <button type="button" class="btn btn-gold" style="padding: 9px 16px; font-size: 0.85rem;" onclick="printStudyNotesOnly()">
+                    📥 Save / Print Study Notes Chart
+                </button>
+            </div>
+            <div class="comparison-table-wrapper">
+                <table class="comparison-study-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 22%;">Chapter &amp; Historical Issue</th>
+                            <th style="width: 39%;">
+                                <div class="comparison-col-header">
+                                    <img id="chart-student-avatar-img" src="" class="comparison-col-avatar" alt="Your Avatar">
+                                    <div>
+                                        <div id="chart-student-avatar-title" style="font-size: 0.92rem; color: #fff;">Your Sovereign Avatar</div>
+                                        <div id="chart-student-avatar-sub" style="font-family: 'Crimson Pro', serif; font-size: 0.82rem; color: var(--accent); font-weight: 600;">Your Decisions &amp; Reasoning</div>
+                                    </div>
+                                </div>
+                            </th>
+                            <th style="width: 39%;">
+                                <div class="comparison-col-header">
+                                    <img id="chart-charlemagne-img" src="" class="comparison-col-avatar" alt="Charlemagne">
+                                    <div>
+                                        <div style="font-size: 0.92rem; color: #fff;">Historical Charlemagne</div>
+                                        <div style="font-family: 'Crimson Pro', serif; font-size: 0.82rem; color: var(--accent); font-weight: 600;">What Really Happened (768–814 AD)</div>
+                                    </div>
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparison-chart-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div style="margin-top: 22px; border-top: 2px solid var(--border); padding-top: 18px;">
+            <h3>Final Reflection Question:</h3>
+            <p style="font-size: 1rem; color: #4a3f35;">Which decision was the most difficult for you, and why do you think Charlemagne ruled the way he did?</p>
+            <textarea id="final-reflection" rows="4" placeholder="Write your final reflection here before saving your report..."></textarea>
+            <div id="ending-alert" class="inline-alert hidden"></div>
+            
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-gold" style="flex: 2; min-width: 220px; font-size: 1.05rem; padding: 14px;" onclick="printReport()">🖨️ Print / Save PDF Report for Teacher</button>
+                <button type="button" class="btn btn-secondary" style="flex: 1; min-width: 200px; font-size: 0.95rem; padding: 14px;" onclick="openMiniGameScreen('treasury', true)">🏹 Play Crisis Mini-Games</button>
+                <button type="button" class="btn btn-secondary" style="flex: 1; min-width: 200px; font-size: 0.95rem; padding: 14px;" onclick="returnToFinalScreen()">👑 Return to Final Legacy Screen</button>
+            </div>
+            <div id="report-return-banner" class="hidden" style="margin-top: 14px; background: #eef5ee; border: 1.5px solid #b5d4b5; padding: 12px 16px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <span style="color: #2e6930; font-weight: 700;">✓ Report opened! You can return to your Final Legacy Showcase above at any time.</span>
+                <button type="button" class="btn btn-gold" style="padding: 8px 16px; font-size: 0.85rem;" onclick="returnToFinalScreen()">↑ Jump to Final Legacy Showcase</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Teacher Image Bundler Modal -->
+<div id="bundler-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bundler-modal-title">
+    <div class="bundler-modal">
+        <div class="bundler-header">
+            <h2 id="bundler-modal-title">⚙️ Teacher Image Bundler (27 Slots)</h2>
+            <button type="button" class="bundler-close" onclick="closeBundlerModal()" title="Close">✕</button>
+        </div>
+        <div class="bundler-body">
+            <div class="bundler-instructions">
+                <strong>One-Time Classroom Setup:</strong> Select your downloaded portraits, scenes, and artifact images below. Each image is automatically compressed and baked directly into a single standalone HTML file for your students.
+                <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--secondary); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                    <span style="font-size: 0.92rem; color: var(--primary-dark);"><strong>Already bundled your images?</strong> Import all 27 at once from your saved student HTML file:</span>
+                    <label class="btn btn-gold" style="padding: 7px 14px; font-size: 0.78rem; cursor: pointer;">
+                        📥 Import Images from Existing Game (.html)
+                        <input type="file" accept=".html,.htm" style="display:none;" onchange="importImagesFromExistingHtml(event)">
+                    </label>
+                </div>
+                <div id="bundler-import-status" class="hidden" style="margin-top: 8px; font-weight: 700; font-size: 0.92rem;"></div>
+            </div>
+
+            <div class="bundler-section-title">1. Royal Cover &amp; Ruler Avatars</div>
+            <div id="bundler-cover-grid" class="bundler-grid"></div>
+
+            <div class="bundler-section-title">2. Leadership Styles</div>
+            <div id="bundler-styles-grid" class="bundler-grid"></div>
+
+            <div class="bundler-section-title">3. Chapter Scenes (Chapters I–VII)</div>
+            <div id="bundler-scenes-grid" class="bundler-grid"></div>
+
+            <div class="bundler-section-title">4. Royal Advisors</div>
+            <div id="bundler-advisors-grid" class="bundler-grid"></div>
+
+            <div class="bundler-section-title">5. Royal Relics &amp; Artifacts</div>
+            <div id="bundler-relics-grid" class="bundler-grid"></div>
+        </div>
+        <div class="bundler-footer">
+            <span id="modal-bundled-status" style="font-weight: 700; color: var(--primary-dark);">0 / 27 Images Bundled</span>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-secondary" onclick="closeBundlerModal()">Preview in Game</button>
+                <button type="button" class="btn btn-gold" onclick="exportStudentHtml()">📦 Export Student Game (.html)</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="game-data-script">
+    // Set to true automatically when exported via "Export Student Game (.html)"
+    const IS_STUDENT_BUILD = false;
+
+    // Embedded base64 images (populated by Teacher Image Bundler)
+    const IMAGES = {
+        titleCover: "",
+        avatarMale: "",
+        avatarFemale: "",
+        styleStrategist: "",
+        styleScholar: "",
+        styleDiplomat: "",
+        sceneCh1: "",
+        sceneCh2: "",
+        sceneCh3: "",
+        sceneCh4: "",
+        sceneCh5: "",
+        sceneCh6: "",
+        sceneCh7: "",
+        countBernhard: "",
+        einhard: "",
+        popeLeo: "",
+        alcuin: "",
+        fastrada: "",
+        soldier: "",
+        farmer: "",
+        abbot: "",
+        relicSwordRing: "",
+        relicCrownsOrb: "",
+        relicCrossGospel: "",
+        relicQuillCodex: "",
+        relicSealHorn: "",
+        relicScepterMace: ""
+    };
+</script>
+
+<script>
+    // =========================================================================
+    // MEDIEVAL ILLUMINATED SVG FALLBACKS (Guarantees zero broken image icons)
+    // =========================================================================
+    function makeCrestSvg(title, subtitle, icon, bg1, bg2, isWide) {
+        const w = isWide ? 960 : 360;
+        const h = isWide ? 540 : 480;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+            <defs>
+                <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="${bg1}"/>
+                    <stop offset="100%" stop-color="${bg2}"/>
+                </linearGradient>
+            </defs>
+            <rect width="${w}" height="${h}" fill="url(#g)"/>
+            <rect x="14" y="14" width="${w - 28}" height="${h - 28}" fill="none" stroke="#d4af37" stroke-width="3"/>
+            <rect x="24" y="24" width="${w - 48}" height="${h - 48}" fill="none" stroke="#d4af37" stroke-width="1" stroke-dasharray="6,4"/>
+            <text x="50%" y="${isWide ? '44%' : '42%'}" text-anchor="middle" font-size="${isWide ? '72' : '72'}" fill="#d4af37">${icon}</text>
+            <text x="50%" y="${isWide ? '62%' : '62%'}" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="${isWide ? '30' : '22'}" fill="#fdf8ec" letter-spacing="2">${title}</text>
+            <text x="50%" y="${isWide ? '72%' : '71%'}" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="${isWide ? '19' : '15'}" fill="#e5c668">${subtitle}</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    const FALLBACKS = {
+        titleCover: makeCrestSvg("BEING CHARLEMAGNE", "An Interactive Historical Simulation • 768–814 AD", "👑", "#5c1111", "#231d18", true),
+        avatarMale: makeCrestSvg("FRANKISH RULER", "Male Sovereign Avatar", "🤴", "#1e3a5f", "#231d18", false),
+        avatarFemale: makeCrestSvg("FRANKISH RULER", "Female Sovereign Avatar", "👸", "#6b1d2f", "#231d18", false),
+        styleStrategist: makeCrestSvg("THE STRATEGIST", "Military Conquests", "⚔️", "#5c1111", "#2c251e", false),
+        styleScholar: makeCrestSvg("THE SCHOLAR", "Culture & Education", "📖", "#1e3a5f", "#182334", false),
+        styleDiplomat: makeCrestSvg("THE DIPLOMAT", "Alliances & Treaties", "💍", "#4a3818", "#231d18", false),
+        sceneCh1: makeCrestSvg("CHAPTER I: THE SAXON FRONTIER", "772 AD • Northern Borders & Conversion", "🛡️", "#3b281c", "#1e1a16", true),
+        sceneCh2: makeCrestSvg("CHAPTER II: ACROSS THE ALPS", "774 AD • The Lombard Crisis in Northern Italy", "🏔️", "#2a384c", "#18202c", true),
+        sceneCh3: makeCrestSvg("CHAPTER III: CHRISTMAS DAY IN ROME", "800 AD • Pope Leo III Crowns Charlemagne", "🏛️", "#6b1d2f", "#2b2214", true),
+        sceneCh4: makeCrestSvg("CHAPTER IV: BINDING THE EMPIRE", "802 AD • Missi Dominici & Imperial Law", "⚖️", "#4a3818", "#231d18", true),
+        sceneCh5: makeCrestSvg("CHAPTER V: LIGHT IN THE DARK AGES", "805 AD • The Carolingian Renaissance & Schools", "🕯️", "#1e3a5f", "#2b2214", true),
+        sceneCh6: makeCrestSvg("CHAPTER VI: THE SCRIPTORIUM MANDATE", "808 AD • Preserving Classical Knowledge", "✒️", "#283c2c", "#1b241d", true),
+        sceneCh7: makeCrestSvg("CHAPTER VII: IMPERIAL LEGACY", "813 AD • Succession & Future of the Realm", "👑", "#5c1111", "#231d18", true),
+        countBernhard: makeCrestSvg("COUNT BERNHARD", "Noble Leader", "🛡️", "#4c1220", "#231d18", false),
+        einhard: makeCrestSvg("EINHARD", "Biographer & Advisor", "🪶", "#283c2c", "#18211a", false),
+        popeLeo: makeCrestSvg("POPE LEO III", "Religious Leader", "⛪", "#5e4616", "#231d18", false),
+        alcuin: makeCrestSvg("ALCUIN OF YORK", "Chief Scholar", "📚", "#1e3a5f", "#141e2b", false),
+        fastrada: makeCrestSvg("QUEEN FASTRADA", "Royal Advisor", "👑", "#5c1111", "#2b1922", false),
+        soldier: makeCrestSvg("FRANKISH SOLDIER", "Military Advisor", "⚔️", "#3d372e", "#1e1b17", false),
+        farmer: makeCrestSvg("FRANKISH FARMER", "Common Citizen", "🌾", "#4a3b22", "#231d18", false),
+        abbot: makeCrestSvg("ABBOT WULFRAM", "Religious Advisor", "✝️", "#2e2621", "#181412", false),
+        relicSwordRing: makeCrestSvg("JOYEUSE & SEAL", "Royal Sword & Signet Ring", "⚔️", "#5c1111", "#231d18", false),
+        relicCrownsOrb: makeCrestSvg("IMPERIAL REGALIA", "Iron Crown & Golden Orb", "👑", "#6b4c12", "#231d18", false),
+        relicCrossGospel: makeCrestSvg("SACRED RELICS", "Cross of St. Denis & Gospel", "✝️", "#4c1220", "#1e1815", false),
+        relicQuillCodex: makeCrestSvg("SCHOLARLY RELICS", "Quill of Alcuin & Codex", "🪶", "#1e3a5f", "#141e2b", false),
+        relicSealHorn: makeCrestSvg("IMPERIAL DECREES", "Missi Seal & Sentry Horn", "📜", "#4a3818", "#231d18", false),
+        relicScepterMace: makeCrestSvg("SOVEREIGN POWER", "Golden Scepter & Mace", "🪄", "#5c1111", "#2b2214", false)
+    };
+
+    function getImgSrc(key) {
+        return (IMAGES[key] && IMAGES[key].length > 20) ? IMAGES[key] : FALLBACKS[key];
+    }
+
+    function refreshAllDomImages() {
+        document.querySelectorAll('[data-img-key]').forEach(img => {
+            const key = img.getAttribute('data-img-key');
+            img.src = getImgSrc(key);
+        });
+        updateBundledCountUI();
+        updateRelicShelf();
+    }
+
+    // =========================================================================
+    // TEACHER IMAGE BUNDLER LOGIC (27 Total Artwork Slots)
+    // =========================================================================
+    const BUNDLER_SLOTS = [
+        // 1. Royal Cover & Ruler Avatars (3)
+        { key: 'titleCover', label: '1. Title / Cover Banner', group: 'cover', maxW: 1000 },
+        { key: 'avatarMale', label: '2. Avatar: Male Frankish Ruler', group: 'cover', maxW: 450 },
+        { key: 'avatarFemale', label: '3. Avatar: Female Frankish Ruler', group: 'cover', maxW: 450 },
+        // 2. Leadership Styles (3)
+        { key: 'styleStrategist', label: '4. Style: The Strategist', group: 'style', maxW: 450 },
+        { key: 'styleScholar', label: '5. Style: The Scholar', group: 'style', maxW: 450 },
+        { key: 'styleDiplomat', label: '6. Style: The Diplomat', group: 'style', maxW: 450 },
+        // 3. Chapter Scenes (7)
+        { key: 'sceneCh1', label: '7. Chapter I: Saxon Frontier', group: 'scene', maxW: 1000 },
+        { key: 'sceneCh2', label: '8. Chapter II: Lombard Crisis', group: 'scene', maxW: 1000 },
+        { key: 'sceneCh3', label: '9. Chapter III: Rome Coronation', group: 'scene', maxW: 1000 },
+        { key: 'sceneCh4', label: '10. Chapter IV: Binding the Empire', group: 'scene', maxW: 1000 },
+        { key: 'sceneCh5', label: '11. Chapter V: Palace School', group: 'scene', maxW: 1000 },
+        { key: 'sceneCh6', label: '12. Chapter VI: Scriptorium', group: 'scene', maxW: 1000 },
+        { key: 'sceneCh7', label: '13. Chapter VII: Imperial Legacy', group: 'scene', maxW: 1000 },
+        // 4. Royal Advisors (8)
+        { key: 'countBernhard', label: '14. Advisor: Count Bernhard', group: 'advisor', maxW: 450 },
+        { key: 'einhard', label: '15. Advisor: Einhard', group: 'advisor', maxW: 450 },
+        { key: 'popeLeo', label: '16. Advisor: Pope Leo III', group: 'advisor', maxW: 450 },
+        { key: 'alcuin', label: '17. Advisor: Alcuin of York', group: 'advisor', maxW: 450 },
+        { key: 'fastrada', label: '18. Advisor: Queen Fastrada', group: 'advisor', maxW: 450 },
+        { key: 'soldier', label: '19. Advisor: Frankish Soldier', group: 'advisor', maxW: 450 },
+        { key: 'farmer', label: '20. Advisor: Frankish Farmer', group: 'advisor', maxW: 450 },
+        { key: 'abbot', label: '21. Advisor: Abbot Wulfram', group: 'advisor', maxW: 450 },
+        // 5. Royal Relics & Artifacts (6)
+        { key: 'relicSwordRing', label: '22. Relic: Joyeuse Sword & Seal Ring', group: 'relic', maxW: 500 },
+        { key: 'relicCrownsOrb', label: '23. Relic: Iron Crown & Imperial Orb', group: 'relic', maxW: 500 },
+        { key: 'relicCrossGospel', label: '24. Relic: St. Denis Cross & Gospel Book', group: 'relic', maxW: 500 },
+        { key: 'relicQuillCodex', label: '25. Relic: Alcuin Quill & Script Codex', group: 'relic', maxW: 500 },
+        { key: 'relicSealHorn', label: '26. Relic: Missi Seal & Sentry Horn', group: 'relic', maxW: 500 },
+        { key: 'relicScepterMace', label: '27. Relic: Imperial Scepter & Mace', group: 'relic', maxW: 500 }
+    ];
+
+    function updateBundledCountUI() {
+        const count = BUNDLER_SLOTS.filter(s => IMAGES[s.key] && IMAGES[s.key].startsWith('data:image/')).length;
+        const badge = document.getElementById('bundled-count-badge');
+        const status = document.getElementById('modal-bundled-status');
+        if (badge) badge.textContent = `${count} / 27`;
+        if (status) status.textContent = `${count} / 27 Images Bundled`;
+    }
+
+    function openBundlerModal() {
+        renderBundlerSlots();
+        document.getElementById('bundler-modal').classList.remove('hidden');
+    }
+
+    function closeBundlerModal() {
+        document.getElementById('bundler-modal').classList.add('hidden');
+        refreshAllDomImages();
+    }
+
+    function importImagesFromExistingHtml(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const statusEl = document.getElementById('bundler-import-status');
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const htmlText = e.target.result;
+                // Extract the IMAGES object block from the saved game HTML file
+                const match = htmlText.match(/const\s+IMAGES\s*=\s*(\{[\s\S]*?\})\s*;/);
+                if (!match || !match[1]) {
+                    throw new Error("Could not find bundled image data in that HTML file.");
+                }
+
+                const parsedImages = JSON.parse(match[1]);
+                let importedCount = 0;
+
+                BUNDLER_SLOTS.forEach(slot => {
+                    if (parsedImages[slot.key] && typeof parsedImages[slot.key] === 'string' && parsedImages[slot.key].startsWith('data:image/')) {
+                        IMAGES[slot.key] = parsedImages[slot.key];
+                        importedCount++;
+                    }
+                });
+
+                renderBundlerSlots();
+                refreshAllDomImages();
+
+                if (statusEl) {
+                    statusEl.style.color = '#2e6930';
+                    statusEl.textContent = `✓ Successfully imported ${importedCount} / 27 bundled images from "${file.name}"!`;
+                    statusEl.classList.remove('hidden');
+                }
+            } catch (err) {
+                if (statusEl) {
+                    statusEl.style.color = '#8b1e1e';
+                    statusEl.textContent = `⚠️ Import failed: ${err.message} Please make sure you select your exported being_charlemagne_student.html file.`;
+                    statusEl.classList.remove('hidden');
+                }
+            } finally {
+                event.target.value = '';
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function renderBundlerSlots() {
+        const coverGrid = document.getElementById('bundler-cover-grid');
+        const stylesGrid = document.getElementById('bundler-styles-grid');
+        const scenesGrid = document.getElementById('bundler-scenes-grid');
+        const advisorsGrid = document.getElementById('bundler-advisors-grid');
+        const relicsGrid = document.getElementById('bundler-relics-grid');
+        coverGrid.innerHTML = '';
+        stylesGrid.innerHTML = '';
+        scenesGrid.innerHTML = '';
+        advisorsGrid.innerHTML = '';
+        relicsGrid.innerHTML = '';
+
+        BUNDLER_SLOTS.forEach(slot => {
+            const isLoaded = IMAGES[slot.key] && IMAGES[slot.key].startsWith('data:image/');
+            const card = document.createElement('div');
+            card.className = `bundler-slot ${isLoaded ? 'loaded' : ''}`;
+            card.innerHTML = `
+                <img src="${getImgSrc(slot.key)}" class="bundler-thumb" alt="${slot.label}">
+                <div class="bundler-slot-info">
+                    <div class="bundler-slot-label" title="${slot.label}">${slot.label}</div>
+                    <span class="bundler-slot-status">${isLoaded ? '✓ Bundled & Compressed' : 'Using Medieval Crest'}</span>
+                    <label class="file-label-btn">
+                        ${isLoaded ? 'Replace Image' : 'Choose Image'}
+                        <input type="file" accept="image/*" style="display:none;" onchange="handleSlotFileUpload(event, '${slot.key}', ${slot.maxW})">
+                    </label>
+                </div>
+            `;
+            if (slot.group === 'cover') {
+                coverGrid.appendChild(card);
+            } else if (slot.group === 'style') {
+                stylesGrid.appendChild(card);
+            } else if (slot.group === 'scene') {
+                scenesGrid.appendChild(card);
+            } else if (slot.group === 'advisor') {
+                advisorsGrid.appendChild(card);
+            } else {
+                relicsGrid.appendChild(card);
+            }
+        });
+        updateBundledCountUI();
+    }
+
+    function handleSlotFileUpload(event, key, maxWidth) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                // Compress and resize via HTML5 Canvas for fast Chromebook loading
+                const canvas = document.createElement('canvas');
+                let w = img.width;
+                let h = img.height;
+                if (w > maxWidth) {
+                    h = Math.round((h * maxWidth) / w);
+                    w = maxWidth;
+                }
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+
+                IMAGES[key] = canvas.toDataURL('image/jpeg', 0.78);
+                renderBundlerSlots();
+                refreshAllDomImages();
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function exportStudentHtml() {
+        // Clone current document cleanly
+        const docClone = document.documentElement.cloneNode(true);
+
+        // Ensure modal is closed in exported copy
+        const modalClone = docClone.querySelector('#bundler-modal');
+        if (modalClone) modalClone.classList.add('hidden');
+
+        // Hide teacher bar in exported copy
+        const teacherBarClone = docClone.querySelector('#teacher-bar');
+        if (teacherBarClone) teacherBarClone.classList.add('hidden');
+
+        // Reset music button label in exported copy
+        const musicBtnClone = docClone.querySelector('#btn-music-toggle');
+        if (musicBtnClone) {
+            musicBtnClone.classList.remove('playing');
+            musicBtnClone.textContent = '🎵 Medieval Music: Off';
+        }
+
+        // Reset student inputs & screen visibility to initial state
+        const nameInput = docClone.querySelector('#student-name');
+        if (nameInput) nameInput.setAttribute('value', '');
+
+        docClone.querySelectorAll('.screen').forEach(el => {
+            if (el.id === 'screen-welcome') el.classList.remove('hidden');
+            else el.classList.add('hidden');
+        });
+        const hudClone = docClone.querySelector('#hud');
+        if (hudClone) hudClone.classList.add('hidden');
+
+        // Re-hide post-game top bar buttons if exported after previewing to the end
+        const returnFinalClone = docClone.querySelector('#btn-return-final');
+        if (returnFinalClone) returnFinalClone.classList.add('hidden');
+        const replayMgTopClone = docClone.querySelector('#btn-play-minigame-top');
+        if (replayMgTopClone) replayMgTopClone.classList.add('hidden');
+
+        // Inject baked IMAGES object and IS_STUDENT_BUILD = true into data script
+        const dataScriptClone = docClone.querySelector('#game-data-script');
+        if (dataScriptClone) {
+            dataScriptClone.textContent = `\n    const IS_STUDENT_BUILD = true;\n    const IMAGES = ${JSON.stringify(IMAGES, null, 2)};\n`;
+        }
+
+        const finalHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'being_charlemagne_student.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // GAME DATA & LOGIC
+    // =========================================================================
+    const state = {
+        studentName: "",
+        avatarGender: "",
+        leadershipStyle: "",
+        points: 0,
+        currentRound: 0,
+        year: 772,
+        isCompleted: false,
+        relics: [],
+        consultedAdvisors: {},
+        answers: [],
+        messengerRounds: [],
+        usedMessengerIds: new Set(),
+        playedMiniGameModes: new Set(),
+        miniGameMode: "treasury",
+        miniGameFreePlay: false,
+        pendingNextRound: 0
+    };
+
+    const MESSENGER_DISASTERS = [
+        {
+            id: "rhine_famine",
+            title: "Famine Along the Rhine Valley!",
+            desc: "A mud-splattered royal courier bursts into the hall: “Your Majesty! Late spring frosts and heavy Rhine flooding have ruined the grain harvest across Austrasia. Peasants are starving and grain merchants are hoarding bread at triple prices!”",
+            choices: [
+                {
+                    text: "A) Issue a Royal Capitulary setting strict maximum grain prices and opening palace granaries to feed the poor.",
+                    points: 2,
+                    result: "<strong>Wise Imperial Relief (+2 Empire Points):</strong> Historically, Charlemagne issued the <em>Capitulary of Frankfurt (794)</em> fixing maximum bread and grain prices during famine so poor subjects could survive."
+                },
+                {
+                    text: "B) Let merchants charge whatever the market bears and send troops only if riots break out.",
+                    points: 1,
+                    result: "<strong>Harsh Stability (+1 Empire Point):</strong> Order was eventually restored by soldiers, though widespread hunger weakened your tax base and angered local bishops."
+                }
+            ]
+        },
+        {
+            id: "avar_raid",
+            title: "Sudden Avar Cavalry Raid on the Danube!",
+            desc: "A breathless frontier scout kneels before your throne: “My Lord! Fast-moving Avar horsemen have crossed the Danube frontier, plundering border abbeys and driving off livestock before local counts could muster!”",
+            choices: [
+                {
+                    text: "A) Construct fortified border marches (<em>Marken</em>) led by loyal Margraves with rapid-response cavalry.",
+                    points: 2,
+                    result: "<strong>Strategic Defense (+2 Empire Points):</strong> Charlemagne created fortified border provinces called <em>Marches</em> ruled by Margraves to stop raids and later captured the legendary Avar Ring treasury."
+                },
+                {
+                    text: "B) Pay the raiders a chest of silver tribute to withdraw immediately.",
+                    points: 1,
+                    result: "<strong>Temporary Truce (+1 Empire Point):</strong> The silver bought brief quiet, though frontier lords warned that paying tribute might invite future raids."
+                }
+            ]
+        },
+        {
+            id: "noble_conspiracy",
+            title: "Whispers of a Thuringian Noble Plot!",
+            desc: "An urgent sealed letter arrives from East Francia: “Sire, Count Hardrad and several discontented nobles are secretly swearing oaths against your rule, claiming your royal decrees strip away their ancient family privileges!”",
+            choices: [
+                {
+                    text: "A) Dispatch <em>Missi Dominici</em> envoys with loyal troops to arrest the ringleaders swiftly and require all subjects to swear a fresh oath of fidelity.",
+                    points: 2,
+                    result: "<strong>Decisive Justice (+2 Empire Points):</strong> Just as Charlemagne crushed Hardrad's revolt in 786, swift investigation and mandatory oaths of loyalty prevented a civil war."
+                },
+                {
+                    text: "B) Ignore the rumors until the nobles openly rebel in the field.",
+                    points: 0,
+                    result: "<strong>Costly Delay (+0 Empire Points):</strong> Waiting allowed the conspirators to fortify two castles before loyal counts finally suppressed the uprising."
+                }
+            ]
+        }
+    ];
+
+    const ADVISORS = {
+        bernhard: { name: "Count Bernhard", title: "Noble Leader", imgKey: "countBernhard" },
+        einhard: { name: "Einhard", title: "Biographer & Advisor", imgKey: "einhard" },
+        popeLeo: { name: "Pope Leo III", title: "Pope & Religious Leader", imgKey: "popeLeo" },
+        alcuin: { name: "Alcuin of York", title: "Chief Scholar", imgKey: "alcuin" },
+        fastrada: { name: "Queen Fastrada", title: "Royal Advisor", imgKey: "fastrada" },
+        soldier: { name: "Frankish Soldier", title: "Military Advisor", imgKey: "soldier" },
+        farmer: { name: "Frankish Farmer", title: "Common Citizen", imgKey: "farmer" },
+        abbot: { name: "Abbot Wulfram", title: "Abbot of St. Denis", imgKey: "abbot" }
+    };
+
+    const SCENARIOS = [
+        {
+            title: "Chapter I: The Saxon Frontier",
+            year: 772,
+            imgKey: "sceneCh1",
+            description: "You have defeated the rebellious Saxons on your northern border, but they resist Frankish rule and Christianity. Holding this territory will require resources, faith, or force.",
+            advisors: [ADVISORS.bernhard, ADVISORS.einhard, ADVISORS.abbot, ADVISORS.soldier, ADVISORS.farmer],
+            quotes: {
+                "Count Bernhard": "The Saxons broke past treaties. Without firm Frankish rule and conversion to our faith, the region will rise against us again.",
+                "Einhard": "Forcing conversion will trigger fierce rebellions in the short term, though blending Frankish law with Christian institutions is the only way to hold them permanently.",
+                "Abbot Wulfram": "Bringing the Saxons into Christ's fold will bless and civilize them, uniting the realm—even if we face uprisings at first.",
+                "Frankish Soldier": "The Saxons are fierce fighters. Leaving them unguarded with their own forts invites invasion—we must establish real Frankish garrisons.",
+                "Frankish Farmer": "The Saxons raid our border villages whenever they can. Bring them into our kingdom completely so our families can live in peace."
+            },
+            question: "How will you handle the Saxons?",
+            choices: [
+                {
+                    text: "A) Force them to convert to Christianity and follow Frankish laws, even if it sparks war.",
+                    points: 3,
+                    isHistorical: true,
+                    relic: { name: "Sacred Relic of St. Denis", icon: "✝️", imgKey: "relicCrossGospel" },
+                    feedback: "<strong>★ HISTORICAL MATCH! That is what Charlemagne did as well!</strong> During the brutal Saxon Wars (772–804), Charlemagne fought for over 30 years to force the Saxons to convert to Christianity and accept Frankish rule, permanently integrating northern Germany into his empire."
+                },
+                {
+                    text: "B) Allow them to keep their customs, but require them to pay taxes and swear loyalty to your crown.",
+                    points: 2,
+                    isHistorical: false,
+                    relic: { name: "Saxon Tribute Ledger", icon: "📜", imgKey: "relicSealHorn" },
+                    feedback: "<strong>HISTORICAL COMPARISON:</strong> Unlike your gentler approach, Charlemagne did not allow the Saxons to keep their pagan practices. He believed shared religion was the only way to prevent constant rebellions, waging a 32-year struggle to enforce baptism and Frankish laws."
+                },
+                {
+                    text: "C) Grant them peace and autonomy, requiring them to build and man frontier fortresses.",
+                    points: 1,
+                    isHistorical: false,
+                    relic: { name: "Border Sentry Horn", icon: "📯", imgKey: "relicSealHorn" },
+                    feedback: "<strong>HISTORICAL COMPARISON:</strong> Charlemagne rejected this path. Rather than letting the Saxons maintain their independent customs and build their own forts, he systematically dismantled Saxon pagan shrines, stationed Frankish counts, and forced Christianization."
+                }
+            ]
+        },
+        {
+            title: "Chapter II: Across the Alps — The Lombard Crisis",
+            year: 774,
+            imgKey: "sceneCh2",
+            description: "King Desiderius of the Lombards in northern Italy is threatening Rome and the territories of the Pope. Pope Adrian I begs for your help.",
+            advisors: [ADVISORS.popeLeo, ADVISORS.bernhard, ADVISORS.einhard, ADVISORS.soldier, ADVISORS.farmer],
+            quotes: {
+                "Pope Leo III": "The Lombards threaten the Holy See itself. Show decisive military strength to protect the Church and secure your divine legitimacy.",
+                "Count Bernhard": "We cannot let the Lombards push us around. A quick military victory will annex rich Italian lands to your crown.",
+                "Einhard": "Negotiations fail with those who break their word. Taking direct control prevents future betrayal on our Italian flank.",
+                "Frankish Soldier": "Our armies can cross the Alps and take Pavia. Leaving a hostile king in northern Italy invites a knife in our back.",
+                "Frankish Farmer": "The Lombards control vital alpine passes and trade. Secure Lombardy to keep trade routes into Italy open and safe."
+            },
+            question: "What do you do about the Lombards?",
+            choices: [
+                {
+                    text: "A) March your army over the Alps, crush the Lombard King, and seize full control.",
+                    points: 3,
+                    isHistorical: true,
+                    relic: { name: "Iron Crown of Lombardy", icon: "👑", imgKey: "relicCrownsOrb" },
+                    feedback: "<strong>★ HISTORICAL MATCH! That is what Charlemagne did as well!</strong> In 774, Charlemagne led his army across the Alps, besieged and captured Pavia, deposed King Desiderius, and crowned himself 'King of the Lombards' with the famous Iron Crown."
+                },
+                {
+                    text: "B) Negotiate a diplomatic treaty to make the Lombard King your nominal vassal.",
+                    points: 2,
+                    isHistorical: false,
+                    relic: { name: "Lombard Peace Treaty", icon: "📜", imgKey: "relicSealHorn" },
+                    feedback: "<strong>HISTORICAL COMPARISON:</strong> Charlemagne had previously tried diplomacy and even married a Lombard princess earlier, but when Desiderius broke the peace and marched on Rome, Charlemagne realized treaties were useless. He invaded and annexed the kingdom in 774."
+                },
+                {
+                    text: "C) Place Frankish inspectors in key Lombard cities but leave the local king on his throne.",
+                    points: 1,
+                    isHistorical: false,
+                    relic: { name: "Iron Seal of Pavia", icon: "🪙", imgKey: "relicSwordRing" },
+                    feedback: "<strong>HISTORICAL COMPARISON:</strong> Charlemagne refused to leave the Lombard king in power. He deposed Desiderius outright and took the title of 'King of the Lombards' for himself, integrating northern Italy directly into his empire."
+                }
+            ]
+        },
+        {
+            title: "Chapter III: Christmas Day in Rome",
+            year: 800,
+            imgKey: "sceneCh3",
+            description: "On Christmas Day, 800 AD, as you kneel in prayer at Old St. Peter's Basilica in Rome, Pope Leo III unexpectedly places a golden crown on your head and proclaims you Emperor of the Romans.",
+            advisors: [ADVISORS.popeLeo, ADVISORS.bernhard, ADVISORS.einhard, ADVISORS.soldier, ADVISORS.farmer],
+            quotes: {
+                "Pope Leo III": "Receive this crown from God. As Emperor of the Romans, your sword defends Christendom and your rule commands divine favor.",
+                "Count Bernhard": "Accept the title—it elevates the Franks above all other kingdoms—but never allow the Pope to dictate royal policy.",
+                "Einhard": "Restoring the Western Roman Empire gives you unmatched prestige, provided your royal independence in Aachen remains absolute.",
+                "Frankish Soldier": "We conquered this empire with our blood, not church prayers. Keep the title, but make sure Rome knows Frankish spears rule.",
+                "Frankish Farmer": "The common people revere an Emperor chosen by God. Accept the crown, for it brings stability and pride across the provinces."
+            },
+            question: "How do you respond to the Pope's coronation?",
+            choices: [
+                {
+                    text: "A) Embrace the coronation fully, recognizing the Pope's spiritual and crowning authority.",
+                    points: 2,
+                    isHistorical: false,
+                    relic: { name: "Papal Blessing Cross", icon: "✝️", imgKey: "relicCrossGospel" },
+                    feedback: "<strong>HISTORICAL COMPARISON:</strong> Charlemagne accepted the imperial title, but he was cautious about Papal authority. His biographer Einhard noted Charlemagne was displeased by the surprise staging, as he believed his authority came from God and his people, not from the Pope's permission."
+                },
+                {
+                    text: "B) Accept the imperial title, but make it clear you rule by your own power and are not subservient to the Pope.",
+                    points: 3,
+                    isHistorical: true,
+                    relic: { name: "Imperial Crown & Orb", icon: "👑", imgKey: "relicCrownsOrb" },
+                    feedback: "<strong>★ HISTORICAL MATCH! That is what Charlemagne did as well!</strong> He accepted the title of Emperor—reviving the prestige of the Roman Empire—but fiercely guarded his independent sovereignty, later crowning his own son Louis without a Pope."
+                },
+                {
+                    text: "C) Reject the crown, asserting that you are King of the Franks and do not need a Roman title.",
+                    points: 1,
+                    isHistorical: false,
+                    relic: { name: "Frankish Iron Torc", icon: "🪙", imgKey: "relicSwordRing" },
+                    feedback: "<strong>HISTORICAL COMPARISON:</strong> Unlike your choice, Charlemagne did not reject the crown. He saw immense strategic value in the title of Emperor, using it to unify his diverse subjects and establish equal footing with the Byzantine Empire."
+                }
+            ]
+        },
+        {
+            title: "Chapter IV: Binding the Empire",
+            year: 802,
+            imgKey: "sceneCh4",
+            description: "Your empire is now vast, containing Franks, Lombards, Saxons, Bavarians, and Romans. You must build a lasting framework to bind these diverse peoples together.",
+            advisors: [ADVISORS.popeLeo, ADVISORS.bernhard, ADVISORS.einhard, ADVISORS.soldier, ADVISORS.farmer],
+            quotes: {
+                "Pope Leo III": "One faith, one Church, one liturgy. Standardizing Christian practices across all dioceses is the strongest bond between peoples.",
+                "Count Bernhard": "Relying purely on the sword drains our men. Send royal inspectors to check on counts and enforce imperial justice everywhere.",
+                "Einhard": "If local dukes rule without oversight, the empire will splinter. Bind them with shared law, inspections, and Church institutions.",
+                "Frankish Soldier": "We cannot station guards on every road forever. When people share loyalty to Emperor and Church, peace holds on its own.",
+                "Frankish Farmer": "We want fair laws and honest counts. Send royal envoys to make sure local nobles don't abuse the peasants."
+            },
+            question: "How will you secure unity across your diverse territories?",
+            choices: [
+                {
+                    text: "A) Align with the Church to standardize Christian law, administration, and royal messengers (Missi Dominici).",
+                    points: 3,
+                    isHistorical: true,
+                    relic: { name: "Missi Dominici Seal", icon: "📜", imgKey: "relicSealHorn" },
+                    feedback: "<strong>★ HISTORICAL MATCH! That is what Charlemagne did as well!</strong> He standardized Church rituals, legal codes, and sent pairs of inspectors—one noble count and one bishop (Missi Dominici)—to every corner of the realm to enforce royal law."
+                },
+                {
+                    text: "B) Enforce unity through military garrisons, heavy taxation, and crushing all local dissent.",
+                    points: 1,
+                    isHistorical: false,
+                    relic: { name: "Iron Garrison Mace", icon: "🔨", imgKey: "relicScepterMace" },
+                    feedback: "<strong>HISTORICAL COMPARISON:</strong> Charlemagne knew brute military force alone would bankrupt his administration. He opted for ideological and administrative unity through Church partnership and traveling imperial inspectors."
+                },
+                {
+                    text: "C) Grant wide autonomy to regional dukes, demanding only oaths and defense troops.",
+                    points: 2,
+                    isHistorical: false,
+                    relic: { name: "Ducal Oath Scroll", icon: "📜", imgKey: "relicSealHorn" },
+                    feedback: "<strong>HISTORICAL COMPARISON:</strong> While Charlemagne respected local ancestral laws, he refused to let dukes rule autonomously. He established the Missi Dominici inspectors to ensure no local lord could build a rival power base."
+                }
+            ]
+        },
+        {
+            title: "Chapter V: Light in the Dark Ages",
+            year: 805,
+            imgKey: "sceneCh5",
+            description: "Most of your subjects and even many parish priests are illiterate. Documents are hard to copy, and laws are poorly recorded. You want to revive education and scholarship.",
+            advisors: [ADVISORS.alcuin, ADVISORS.fastrada, ADVISORS.abbot, ADVISORS.farmer, ADVISORS.soldier],
+            quotes: {
+                "Alcuin of York": "Education must not remain for the palace alone. Ordering schools in every monastery and cathedral will raise up wise priests, scribes, and subjects.",
+                "Queen Fastrada": "Educated administrators make royal decrees reliable. Start at the court, but extend learning across the provinces.",
+                "Abbot Wulfram": "Monasteries are ready to open schools for boys of all backgrounds to study scripture, reading, and grammar.",
+                "Frankish Farmer": "When ordinary children learn to read and compute, trade thrives and we are less easily cheated by corrupt collectors.",
+                "Frankish Soldier": "Clear orders, written laws, and literate clerks across our provinces will ensure our garrisons are supplied and organized."
+            },
+            question: "How will you expand literacy across your realm?",
+            choices: [
+                {
+                    text: "A) Order all monasteries and cathedral churches to establish schools for both clergy and local children.",
+                    points: 3,
+                    isHistorical: true,
+                    relic: { name: "Quill of Alcuin", icon: "🪶", imgKey: "relicQuillCodex" },
+                    feedback: "<strong>★ HISTORICAL MATCH! That is what Charlemagne did as well!</strong> In his decree 'Admonitio Generalis' (789), he mandated that every monastery and cathedral open schools to teach reading, writing, grammar, and arithmetic to boys of all classes."
+                },
+                {
+                    text: "B) Focus education funding solely on palace nobility and high-ranking court administrators.",
+                    points: 2,
+                    isHistorical: false,
+                    relic: { name: "Royal Palace Primer", icon: "📘", imgKey: "relicCrossGospel" },
+                    feedback: "<strong>HISTORICAL COMPARISON:</strong> Charlemagne established the elite Palace School at Aachen under Alcuin, but he didn't stop there. He knew a functional empire required widespread literacy, extending schooling mandates to monastery networks."
+                },
+                {
+                    text: "C) Create exclusive academies only in major trading cities for wealthy urban merchants.",
+                    points: 1,
+                    isHistorical: false,
+                    relic: { name: "Merchant Ledger", icon: "🪙", imgKey: "relicQuillCodex" },
+                    feedback: "<strong>HISTORICAL COMPARISON:</strong> Charlemagne's vision was tied to the Church, not commercial elites. He placed educational centers in rural and urban monasteries and cathedrals to reach the broad population."
+                }
+            ]
+        },
+        {
+            title: "Chapter VI: The Scriptorium Mandate",
+            year: 808,
+            imgKey: "sceneCh6",
+            description: "Ancient manuscripts from the Roman world are rotting, fragmented, and scattered. Inconsistent handwriting makes texts difficult to decipher. Scholars urge you to save classical knowledge.",
+            advisors: [ADVISORS.alcuin, ADVISORS.einhard, ADVISORS.abbot, ADVISORS.fastrada, ADVISORS.farmer],
+            quotes: {
+                "Alcuin of York": "If we do not collect and copy these ancient texts now, centuries of wisdom will vanish. We need standard scriptoriums across the realm.",
+                "Einhard": "Keeping books only in Aachen risks fire destroying everything. Spread copying networks to monasteries far and wide.",
+                "Abbot Wulfram": "Our scribes require a unified, clear handwriting standard—lowercase lettering with punctuation—to copy texts efficiently.",
+                "Queen Fastrada": "Supporting scribe networks preserves the legacy of Christian and classical wisdom, cementing your status as a patron of civilization.",
+                "Frankish Farmer": "A unified script means our scribes, churchmen, and judges can all read royal decrees without confusion."
+            },
+            question: "How will you ensure classical knowledge survives?",
+            choices: [
+                {
+                    text: "A) Fund an empire-wide network of monastery scriptoriums using a standardized script (Carolingian Minuscule).",
+                    points: 3,
+                    isHistorical: true,
+                    relic: { name: "Carolingian Script Codices", icon: "📚", imgKey: "relicQuillCodex" },
+                    feedback: "<strong>★ HISTORICAL MATCH! That is what Charlemagne did as well!</strong> Under Alcuin, scribes developed 'Carolingian minuscule'—clear lowercase letters with spaces and punctuation. Scriptoriums copied thousands of classical Roman texts, preserving them for history."
+                },
+                {
+                    text: "B) Collect fragile texts into a single, restricted library at your palace in Aachen.",
+                    points: 2,
+                    isHistorical: false,
+                    relic: { name: "Aachen Library Key", icon: "🔑", imgKey: "relicCrossGospel" },
+                    feedback: "<strong>HISTORICAL COMPARISON:</strong> Charlemagne built an impressive library at Aachen, but realized centralized books were vulnerable to loss. He commissioned wide monastery reproduction and distribution across Europe."
+                },
+                {
+                    text: "C) Commission only new Frankish court histories and ignore old pagan Roman texts.",
+                    points: 1,
+                    isHistorical: false,
+                    relic: { name: "Court Chronicle Scroll", icon: "📜", imgKey: "relicSealHorn" },
+                    feedback: "<strong>HISTORICAL COMPARISON:</strong> While Charlemagne loved Frankish epics, his scribes copied pagan Roman authors like Cicero, Virgil, and Pliny alongside Christian works. Most Latin classics survive today because of this effort."
+                }
+            ]
+        },
+        {
+            title: "Chapter VII: The Succession & Imperial Legacy",
+            year: 813,
+            imgKey: "sceneCh7",
+            description: "After 45 years on the throne, your health is failing. You must decide how the empire will be governed when you are gone.",
+            advisors: [ADVISORS.alcuin, ADVISORS.fastrada, ADVISORS.bernhard, ADVISORS.popeLeo, ADVISORS.farmer],
+            quotes: {
+                "Alcuin of York": "Break with divided customs. A single centralized realm under one trained heir is the only way the Carolingian Renaissance survives.",
+                "Queen Fastrada": "Frankish tradition demands dividing the lands among your sons. Forcing a single heir invites fraternal war.",
+                "Count Bernhard": "The empire needs one final military show of force to secure the borders so no neighbor attacks your successor.",
+                "Pope Leo III": "A united Christian empire keeps peace and defends the faith. Keep the crown unified under one imperial heir.",
+                "Frankish Farmer": "Choose a path that avoids civil war. Our families cannot endure sons fighting over divided lands."
+            },
+            question: "How will you secure the future of the Carolingian Empire?",
+            choices: [
+                {
+                    text: "A) Break with custom: Keep government centralized under one single heir and focus on administration and education.",
+                    points: 3,
+                    isHistorical: false,
+                    styleMatch: "Scholar",
+                    relic: { name: "Golden Imperial Scepter", icon: "🪄", imgKey: "relicScepterMace" },
+                    feedback: "<strong>HISTORICAL COMPARISON:</strong> Charlemagne originally planned to follow traditional Frankish inheritance laws (the Divisio Regnorum of 806) to divide his lands among his sons. It was only because his older sons died unexpectedly that his sole surviving son, Louis the Pious, inherited the whole empire."
+                },
+                {
+                    text: "B) Launch one final major military campaign to secure borders and crush external threats.",
+                    points: 2,
+                    isHistorical: false,
+                    styleMatch: "Strategist",
+                    relic: { name: "Imperial Sword of State", icon: "⚔️", imgKey: "relicSwordRing" },
+                    feedback: "<strong>HISTORICAL COMPARISON:</strong> In his final years, Charlemagne pivoted away from aggressive expansion toward internal consolidation, legal reforms, and dividing inheritance, rather than launching risky, resource-draining campaigns."
+                },
+                {
+                    text: "C) Follow traditional Frankish custom: Divide your realm among your heirs to honor family tradition.",
+                    points: 3,
+                    isHistorical: true,
+                    styleMatch: "Diplomat",
+                    relic: { name: "Treaty of Verdun Heritage", icon: "📜", imgKey: "relicSealHorn" },
+                    feedback: "<strong>★ HISTORICAL MATCH! That is what Charlemagne did as well!</strong> Following traditional Frankish custom, Charlemagne made plans to divide his lands. Though only Louis survived him, Charlemagne's grandsons ultimately partitioned the empire in the Treaty of Verdun (843), establishing the boundaries of modern France and Germany."
+                }
+            ]
+        }
+    ];
+
+    // =========================================================================
+    // MEDIEVAL LUTE & HARP SOUNDTRACK (Web Audio API - Zero External Files)
+    // =========================================================================
+    const medievalAudio = {
+        ctx: null,
+        masterGain: null,
+        droneOsc1: null,
+        droneOsc2: null,
+        isPlaying: false,
+        userMuted: false,
+        stepTimer: null,
+        stepIndex: 0
+    };
+
+    // Dorian-mode medieval court melody (Frequencies in Hz: D Dorian)
+    // D3=146.83, A3=220.00, C4=261.63, D4=293.66, E4=329.63, F4=349.23, G4=392.00, A4=440.00, B4=493.88, C5=523.25, D5=587.33
+    const MEDIEVAL_SCORE = [
+        { note: 293.66, bass: 146.83, dur: 2 }, // D4 + D3
+        { note: 440.00, bass: null,   dur: 1 }, // A4
+        { note: 493.88, bass: null,   dur: 1 }, // B4
+        { note: 523.25, bass: 220.00, dur: 2 }, // C5 + A3
+        { note: 493.88, bass: null,   dur: 1 }, // B4
+        { note: 440.00, bass: null,   dur: 1 }, // A4
+        { note: 392.00, bass: 196.00, dur: 2 }, // G4 + G3
+        { note: 349.23, bass: null,   dur: 1 }, // F4
+        { note: 329.63, bass: null,   dur: 1 }, // E4
+        { note: 293.66, bass: 146.83, dur: 3 }, // D4 + D3
+        { note: null,   bass: null,   dur: 1 }, // Rest
+
+        { note: 349.23, bass: 174.61, dur: 2 }, // F4 + F3
+        { note: 392.00, bass: null,   dur: 1 }, // G4
+        { note: 440.00, bass: null,   dur: 1 }, // A4
+        { note: 523.25, bass: 220.00, dur: 2 }, // C5 + A3
+        { note: 440.00, bass: null,   dur: 1 }, // A4
+        { note: 392.00, bass: null,   dur: 1 }, // G4
+        { note: 349.23, bass: 146.83, dur: 1 }, // F4 + D3
+        { note: 329.63, bass: null,   dur: 1 }, // E4
+        { note: 293.66, bass: 146.83, dur: 3 }, // D4 + D3
+        { note: null,   bass: null,   dur: 1 }  // Rest
+    ];
+
+    function pluckMedievalString(freq, durationSec, volume, isBass) {
+        if (!medievalAudio.ctx || !medievalAudio.isPlaying) return;
+        const ctx = medievalAudio.ctx;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const env = ctx.createGain();
+
+        // Warm lute/harp string timbre
+        osc.type = isBass ? 'triangle' : 'triangle';
+        overtone.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        overtone.frequency.setValueAtTime(freq * 2, now); // Octave harmonic shimmer
+
+        // Low-pass filter mimics plucked gut string darkening over time
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(isBass ? 520 : 1450, now);
+        filter.frequency.exponentialRampToValueAtTime(isBass ? 180 : 380, now + durationSec);
+
+        const overtoneGain = ctx.createGain();
+        overtoneGain.gain.setValueAtTime(isBass ? 0.12 : 0.22, now);
+
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(volume, now + 0.025);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+        osc.connect(filter);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(filter);
+        filter.connect(env);
+        env.connect(medievalAudio.masterGain);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + durationSec + 0.05);
+        overtone.stop(now + durationSec + 0.05);
+    }
+
+    function scheduleNextMedievalNote() {
+        if (!medievalAudio.isPlaying) return;
+
+        const step = MEDIEVAL_SCORE[medievalAudio.stepIndex % MEDIEVAL_SCORE.length];
+        const beatMs = 460; // Calm, stately court tempo (~130 eighth-note pulse)
+        const noteDurSec = (step.dur * beatMs) / 1000 * 1.35;
+
+        if (step.note) {
+            pluckMedievalString(step.note, noteDurSec, 0.18, false);
+        }
+        if (step.bass) {
+            pluckMedievalString(step.bass, noteDurSec * 1.4, 0.14, true);
+        }
+
+        medievalAudio.stepIndex++;
+        medievalAudio.stepTimer = setTimeout(scheduleNextMedievalNote, step.dur * beatMs);
+    }
+
+    function startMedievalMusic() {
+        if (medievalAudio.isPlaying) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        if (!medievalAudio.ctx) {
+            medievalAudio.ctx = new AudioCtx();
+            medievalAudio.masterGain = medievalAudio.ctx.createGain();
+            medievalAudio.masterGain.gain.setValueAtTime(0.45, medievalAudio.ctx.currentTime);
+            medievalAudio.masterGain.connect(medievalAudio.ctx.destination);
+        }
+
+        if (medievalAudio.ctx.state === 'suspended') {
+            medievalAudio.ctx.resume();
+        }
+
+        // Subtle medieval hurdy-gurdy / bagpipe fifth drone (D2 + A2)
+        const now = medievalAudio.ctx.currentTime;
+        const droneGain = medievalAudio.ctx.createGain();
+        const droneFilter = medievalAudio.ctx.createBiquadFilter();
+        droneFilter.type = 'lowpass';
+        droneFilter.frequency.setValueAtTime(240, now);
+        droneGain.gain.setValueAtTime(0.0001, now);
+        droneGain.gain.linearRampToValueAtTime(0.055, now + 1.5);
+
+        const d1 = medievalAudio.ctx.createOscillator();
+        const d2 = medievalAudio.ctx.createOscillator();
+        d1.type = 'sawtooth';
+        d2.type = 'triangle';
+        d1.frequency.setValueAtTime(73.42, now);  // D2
+        d2.frequency.setValueAtTime(110.00, now); // A2
+
+        d1.connect(droneFilter);
+        d2.connect(droneFilter);
+        droneFilter.connect(droneGain);
+        droneGain.connect(medievalAudio.masterGain);
+
+        d1.start(now);
+        d2.start(now);
+        medievalAudio.droneOsc1 = d1;
+        medievalAudio.droneOsc2 = d2;
+        medievalAudio.droneGain = droneGain;
+
+        medievalAudio.isPlaying = true;
+        updateMusicButtonUI();
+        scheduleNextMedievalNote();
+    }
+
+    function stopMedievalMusic() {
+        medievalAudio.isPlaying = false;
+        if (medievalAudio.stepTimer) {
+            clearTimeout(medievalAudio.stepTimer);
+            medievalAudio.stepTimer = null;
+        }
+        if (medievalAudio.droneOsc1) {
+            try { medievalAudio.droneOsc1.stop(); } catch (e) {}
+            medievalAudio.droneOsc1 = null;
+        }
+        if (medievalAudio.droneOsc2) {
+            try { medievalAudio.droneOsc2.stop(); } catch (e) {}
+            medievalAudio.droneOsc2 = null;
+        }
+        updateMusicButtonUI();
+    }
+
+    function toggleMedievalMusic() {
+        if (medievalAudio.isPlaying) {
+            medievalAudio.userMuted = true;
+            stopMedievalMusic();
+        } else {
+            medievalAudio.userMuted = false;
+            startMedievalMusic();
+        }
+    }
+
+    function updateMusicButtonUI() {
+        const btn = document.getElementById('btn-music-toggle');
+        if (!btn) return;
+        if (medievalAudio.isPlaying) {
+            btn.classList.add('playing');
+            btn.textContent = '🎵 Medieval Music: On';
+        } else {
+            btn.classList.remove('playing');
+            btn.textContent = '🎵 Medieval Music: Off';
+        }
+    }
+
+    // Initialize Game
+    window.onload = function() {
+        if (IS_STUDENT_BUILD) {
+            const tb = document.getElementById('teacher-bar');
+            if (tb) tb.classList.add('hidden');
+        }
+        refreshAllDomImages();
+        document.getElementById('screen-welcome').classList.remove('hidden');
+    };
+
+    function showInlineAlert(elId, msg) {
+        const el = document.getElementById(elId);
+        el.textContent = msg;
+        el.classList.remove('hidden');
+    }
+
+    function hideInlineAlert(elId) {
+        const el = document.getElementById(elId);
+        el.classList.add('hidden');
+    }
+
+    function startIntro() {
+        const nameInput = document.getElementById('student-name').value.trim();
+        if (!nameInput) {
+            showInlineAlert('welcome-alert', 'Please enter your First and Last Name to begin your reign.');
+            return;
+        }
+        hideInlineAlert('welcome-alert');
+        state.studentName = nameInput;
+        document.getElementById('hud-name').innerText = nameInput;
+
+        // Automatically start gentle medieval music on first user gesture unless muted
+        if (!medievalAudio.userMuted && !medievalAudio.isPlaying) {
+            startMedievalMusic();
+        }
+        
+        document.getElementById('screen-welcome').classList.add('hidden');
+        document.getElementById('screen-intro').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToCharacterCreation() {
+        document.getElementById('screen-intro').classList.add('hidden');
+        document.getElementById('screen-char-create').classList.remove('hidden');
+        hideInlineAlert('char-create-alert');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectAvatar(gender, element) {
+        state.avatarGender = gender;
+        document.querySelectorAll('.avatar-grid .style-option').forEach(el => el.classList.remove('selected'));
+        element.classList.add('selected');
+        hideInlineAlert('char-create-alert');
+    }
+
+    function selectStyle(style, element) {
+        state.leadershipStyle = style;
+        document.getElementById('hud-style').innerText = style;
+        
+        document.querySelectorAll('.styles-grid .style-option').forEach(el => el.classList.remove('selected'));
+        element.classList.add('selected');
+        hideInlineAlert('char-create-alert');
+    }
+
+    function launchSimulation() {
+        if (!state.avatarGender) {
+            showInlineAlert('char-create-alert', 'Please select either the Male or Female Frankish Ruler avatar in Step 1.');
+            return;
+        }
+        if (!state.leadershipStyle) {
+            showInlineAlert('char-create-alert', 'Please select your Leadership Style (Strategist, Scholar, or Diplomat) in Step 2.');
+            return;
+        }
+        hideInlineAlert('char-create-alert');
+
+        document.getElementById('hud-style').innerText = `${state.avatarGender} • ${state.leadershipStyle}`;
+        state.relics = [];
+        if (state.leadershipStyle === 'Strategist') {
+            state.relics.push({ name: "Joyeuse Sword", icon: "⚔️", imgKey: "relicSwordRing" });
+        } else if (state.leadershipStyle === 'Scholar') {
+            state.relics.push({ name: "Royal Gospel Book", icon: "📜", imgKey: "relicCrossGospel" });
+        } else {
+            state.relics.push({ name: "Imperial Seal Ring", icon: "💍", imgKey: "relicSwordRing" });
+        }
+        
+        document.getElementById('screen-char-create').classList.add('hidden');
+        document.getElementById('hud').classList.remove('hidden');
+        document.getElementById('hud-relics').classList.remove('hidden');
+        
+        updateRelicShelf();
+        loadScenario(0);
+    }
+
+    function updateRelicShelf() {
+        const shelf = document.getElementById('hud-relics');
+        const endShelf = document.getElementById('ending-relics');
+        const makeBadges = () => state.relics.map(r => `
+            <span class="relic-badge">
+                <img src="${getImgSrc(r.imgKey || 'relicCrownsOrb')}" class="relic-badge-thumb" alt="${r.name}">
+                ${r.icon} ${r.name}
+            </span>
+        `).join('');
+        
+        if (shelf) shelf.innerHTML = makeBadges();
+        if (endShelf) endShelf.innerHTML = makeBadges();
+    }
+
+    function loadScenario(index) {
+        state.currentRound = index;
+        const s = SCENARIOS[index];
+        state.year = s.year;
+        
+        document.getElementById('hud-year').innerText = s.year + " AD";
+        document.getElementById('hud-points').innerText = state.points;
+        document.getElementById('hud-progress').style.width = ((index / SCENARIOS.length) * 100) + "%";
+        
+        if (!state.consultedAdvisors[index]) {
+            state.consultedAdvisors[index] = new Set();
+        }
+        
+        document.getElementById('screen-decision').classList.add('hidden');
+        document.getElementById('screen-outcome').classList.add('hidden');
+        document.getElementById('screen-advisor').classList.add('hidden');
+        document.getElementById('screen-hub').classList.remove('hidden');
+        
+        document.getElementById('hub-scene-img').src = getImgSrc(s.imgKey);
+        document.getElementById('hub-title').innerText = s.title;
+        document.getElementById('hub-description').innerText = s.description;
+        
+        renderAdvisorGrid();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAdvisorGrid() {
+        const s = SCENARIOS[state.currentRound];
+        const consultedSet = state.consultedAdvisors[state.currentRound];
+        const minRequired = 3;
+        const count = consultedSet.size;
+
+        document.getElementById('hub-consulted-badge').innerText = `Consulted: ${count} / ${minRequired} Required (${s.advisors.length} Total)`;
+
+        const decisionBtn = document.getElementById('btn-go-decision');
+        const lockNotice = document.getElementById('hub-lock-notice');
+        if (decisionBtn) {
+            if (count >= minRequired) {
+                decisionBtn.disabled = false;
+                decisionBtn.innerHTML = '⚔️ Make Your Decision →';
+                if (lockNotice) lockNotice.classList.add('hidden');
+            } else {
+                const remaining = minRequired - count;
+                decisionBtn.disabled = true;
+                decisionBtn.innerHTML = `🔒 Consult ${remaining} More Advisor${remaining > 1 ? 's' : ''} to Decide`;
+                if (lockNotice) {
+                    lockNotice.textContent = `🔒 Hear counsel from at least ${minRequired} advisors (${remaining} more needed) before making your decree.`;
+                    lockNotice.classList.remove('hidden');
+                }
+            }
+        }
+
+        const grid = document.getElementById('advisor-grid');
+        grid.innerHTML = "";
+        
+        s.advisors.forEach(adv => {
+            const isHeard = consultedSet.has(adv.name);
+            const card = document.createElement('div');
+            card.className = `advisor-card ${isHeard ? 'consulted' : ''}`;
+            card.onclick = () => consultAdvisor(adv.name);
+            
+            card.innerHTML = `
+                <img src="${getImgSrc(adv.imgKey)}" class="advisor-thumb" alt="${adv.name}">
+                <div class="advisor-info">
+                    <h4>${adv.name}</h4>
+                    <span>${adv.title}</span>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function consultAdvisor(advName) {
+        state.consultedAdvisors[state.currentRound].add(advName);
+        const s = SCENARIOS[state.currentRound];
+        const advObj = s.advisors.find(a => a.name === advName);
+        
+        document.getElementById('screen-hub').classList.add('hidden');
+        document.getElementById('screen-advisor').classList.remove('hidden');
+        
+        document.getElementById('advisor-img').src = getImgSrc(advObj.imgKey);
+        document.getElementById('advisor-name').innerText = advObj.name;
+        document.getElementById('advisor-title').innerText = advObj.title;
+        document.getElementById('advisor-quote').innerText = s.quotes[advName];
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function returnToHub() {
+        document.getElementById('screen-advisor').classList.add('hidden');
+        document.getElementById('screen-decision').classList.add('hidden');
+        document.getElementById('screen-hub').classList.remove('hidden');
+        renderAdvisorGrid();
+    }
+
+    function goToDecisionPage() {
+        const consultedSet = state.consultedAdvisors[state.currentRound];
+        if (!consultedSet || consultedSet.size < 3) {
+            return;
+        }
+        const s = SCENARIOS[state.currentRound];
+        document.getElementById('screen-hub').classList.add('hidden');
+        document.getElementById('screen-decision').classList.remove('hidden');
+        hideInlineAlert('decision-alert');
+        
+        document.getElementById('decision-title').innerText = s.title + " — Make Your Decision";
+        document.getElementById('decision-prompt').innerText = s.question;
+        document.getElementById('decision-justification').value = "";
+        
+        const container = document.getElementById('choices-container');
+        container.innerHTML = "";
+
+        // Randomize the display order of choices while keeping each choice's original index & outcome
+        const shuffledChoices = s.choices
+            .map((c, idx) => ({ choice: c, originalIdx: idx }))
+            .sort(() => Math.random() - 0.5);
+        const displayLetters = ['A', 'B', 'C'];
+        
+        shuffledChoices.forEach((item, displayPos) => {
+            const cleanText = item.choice.text.replace(/^[ABC]\)\s*/, '');
+            const labeledText = `${displayLetters[displayPos]}) ${cleanText}`;
+            const card = document.createElement('div');
+            card.className = "choice-card";
+            card.onclick = () => {
+                document.querySelectorAll('.choice-card').forEach(el => el.classList.remove('selected-choice'));
+                card.classList.add('selected-choice');
+                const radio = card.querySelector('input');
+                radio.checked = true;
+            };
+            card.innerHTML = `
+                <input type="radio" name="scenario-choice" value="${item.originalIdx}">
+                <div>${labeledText}</div>
+            `;
+            container.appendChild(card);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function submitDecision() {
+        const selected = document.querySelector('input[name="scenario-choice"]:checked');
+        const justification = document.getElementById('decision-justification').value.trim();
+        
+        if (!selected) {
+            showInlineAlert('decision-alert', 'Please select one of the options (A, B, or C) before committing your decree.');
+            return;
+        }
+        if (justification.length < 10) {
+            showInlineAlert('decision-alert', 'Please write a brief justification (at least 10 characters) explaining why you made this choice.');
+            return;
+        }
+        hideInlineAlert('decision-alert');
+        
+        const choiceIdx = parseInt(selected.value, 10);
+        const s = SCENARIOS[state.currentRound];
+        const choice = s.choices[choiceIdx];
+        
+        let pts = choice.points;
+        let bonusEarned = false;
+        if (state.currentRound === SCENARIOS.length - 1 && choice.styleMatch === state.leadershipStyle) {
+            pts += 1;
+            bonusEarned = true;
+        }
+        state.points += pts;
+        document.getElementById('hud-points').innerText = state.points;
+        
+        if (choice.relic) {
+            state.relics.push(choice.relic);
+            updateRelicShelf();
+        }
+        
+        state.answers.push({
+            round: s.title,
+            year: s.year,
+            choiceMade: choice.text,
+            justification: justification,
+            pointsEarned: pts,
+            bonusEarned: bonusEarned,
+            isHistorical: choice.isHistorical,
+            advisorsConsulted: Array.from(state.consultedAdvisors[state.currentRound])
+        });
+        
+        document.getElementById('screen-decision').classList.add('hidden');
+        document.getElementById('screen-outcome').classList.remove('hidden');
+        
+        document.getElementById('outcome-heading').innerText = "Result: " + s.title;
+        document.getElementById('outcome-points').innerText = `+${pts} Empire Point${pts > 1 ? 's' : ''}${bonusEarned ? ' (Includes +1 Leadership Style Bonus!)' : ''}`;
+        
+        const badgeContainer = document.getElementById('outcome-badge-container');
+        if (choice.isHistorical) {
+            badgeContainer.innerHTML = `<span class="historical-match-badge">★ HISTORICAL MATCH!</span>`;
+        } else {
+            badgeContainer.innerHTML = `<span class="historical-diff-badge">HISTORICAL COMPARISON</span>`;
+        }
+        
+        document.getElementById('outcome-text').innerHTML = choice.feedback;
+        
+        const relicBox = document.getElementById('relic-unlock-box');
+        if (choice.relic) {
+            relicBox.classList.remove('hidden');
+            document.getElementById('relic-unlock-img').src = getImgSrc(choice.relic.imgKey || 'relicCrownsOrb');
+            document.getElementById('relic-emoji').innerText = choice.relic.icon;
+            document.getElementById('relic-name').innerText = choice.relic.name;
+        } else {
+            relicBox.classList.add('hidden');
+        }
+
+        const advBtn = document.getElementById('btn-advance-game');
+        advBtn.innerText = (state.currentRound === SCENARIOS.length - 1)
+            ? "View Your Final Legacy & Ending →"
+            : "Next Chapter →";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function advanceGame() {
+        const nextIdx = state.currentRound + 1;
+        if (nextIdx >= SCENARIOS.length) {
+            showEnding();
+            return;
+        }
+
+        state.pendingNextRound = nextIdx;
+
+        // Crisis 1 (after Chapter II): Side-scrolling platformer to replenish the Royal Treasury
+        if (nextIdx === 2 && !state.playedMiniGameModes.has('treasury')) {
+            state.playedMiniGameModes.add('treasury');
+            openMiniGameScreen('treasury', false);
+            return;
+        }
+
+        // Urgent Messenger Political Crisis after Chapter III
+        if (nextIdx === 3 && !state.messengerRounds.includes(nextIdx)) {
+            state.messengerRounds.push(nextIdx);
+            launchMessengerEvent();
+            return;
+        }
+
+        // Crisis 2 (after Chapter IV): Bow-and-arrow frontier defense against incoming invaders
+        if (nextIdx === 4 && !state.playedMiniGameModes.has('archery')) {
+            state.playedMiniGameModes.add('archery');
+            openMiniGameScreen('archery', false);
+            return;
+        }
+
+        // Urgent Messenger Political Crisis after Chapter V
+        if (nextIdx === 5 && !state.messengerRounds.includes(nextIdx)) {
+            state.messengerRounds.push(nextIdx);
+            launchMessengerEvent();
+            return;
+        }
+
+        loadScenario(nextIdx);
+    }
+
+    // =========================================================================
+    // RANDOM ROYAL MESSENGER DISASTER LOGIC
+    // =========================================================================
+    function launchMessengerEvent() {
+        const available = MESSENGER_DISASTERS.filter(d => !state.usedMessengerIds.has(d.id));
+        const pool = available.length > 0 ? available : MESSENGER_DISASTERS;
+        const crisis = pool[Math.floor(Math.random() * pool.length)];
+        state.usedMessengerIds.add(crisis.id);
+
+        document.querySelectorAll('.screen').forEach(el => el.classList.add('hidden'));
+        document.getElementById('screen-messenger').classList.remove('hidden');
+        document.getElementById('messenger-title').innerText = crisis.title;
+        document.getElementById('messenger-desc').innerText = crisis.desc;
+        document.getElementById('messenger-result').classList.add('hidden');
+
+        const choicesDiv = document.getElementById('messenger-choices');
+        choicesDiv.innerHTML = '';
+
+        // Randomize messenger dispatch choices as well
+        const shuffledCrisisChoices = [...crisis.choices].sort(() => Math.random() - 0.5);
+        const dispatchLetters = ['A', 'B', 'C'];
+
+        shuffledCrisisChoices.forEach((c, idx) => {
+            const cleanText = c.text.replace(/^[ABC]\)\s*/, '');
+            const card = document.createElement('div');
+            card.className = 'choice-card';
+            card.innerHTML = `<div>${dispatchLetters[idx]}) ${cleanText}</div>`;
+            card.onclick = () => {
+                // Disable further clicks once answered
+                Array.from(choicesDiv.children).forEach(el => {
+                    el.style.pointerEvents = 'none';
+                    el.style.opacity = '0.65';
+                });
+                card.style.opacity = '1';
+                card.classList.add('selected-choice');
+
+                state.points += c.points;
+                document.getElementById('hud-points').innerText = state.points;
+
+                document.getElementById('messenger-result-text').innerHTML = c.result;
+                document.getElementById('messenger-result').classList.remove('hidden');
+            };
+            choicesDiv.appendChild(card);
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function finishMessengerEvent() {
+        document.getElementById('screen-messenger').classList.add('hidden');
+        loadScenario(state.pendingNextRound);
+    }
+
+    // =========================================================================
+    // CRISIS MANAGEMENT MINI-GAMES (1: TREASURY PLATFORMER, 2: INVADER ARCHERY)
+    // =========================================================================
+    const mgKeys = { left: false, right: false };
+    let mgState = null;
+    let mgAnimFrame = null;
+    let mgInterval = null;
+
+    function switchFreePlayMode(mode) {
+        if (mgInterval) clearInterval(mgInterval);
+        if (mgAnimFrame) cancelAnimationFrame(mgAnimFrame);
+        openMiniGameScreen(mode, true);
+    }
+
+    function openMiniGameScreen(mode = 'treasury', isFreePlay = false) {
+        state.miniGameMode = mode;
+        state.miniGameFreePlay = !!isFreePlay;
+        document.querySelectorAll('.screen').forEach(el => el.classList.add('hidden'));
+        document.getElementById('screen-minigame').classList.remove('hidden');
+        document.getElementById('minigame-start-bar').classList.remove('hidden');
+        document.getElementById('minigame-summary-box').classList.add('hidden');
+
+        const sealEl = document.getElementById('minigame-seal');
+        const kickerEl = document.getElementById('minigame-kicker');
+        const titleEl = document.getElementById('minigame-title');
+        const introEl = document.getElementById('minigame-intro');
+        const primaryStatEl = document.getElementById('mg-primary-stat');
+        const controlsHintEl = document.getElementById('mg-controls-hint');
+        const touchPadEl = document.getElementById('mg-touch-pad');
+        const startBtn = document.getElementById('btn-start-mg-round');
+        const modeSwitcher = document.getElementById('minigame-mode-switcher');
+        const btnModeTreasury = document.getElementById('btn-mode-treasury');
+        const btnModeArchery = document.getElementById('btn-mode-archery');
+        const continueBtn = document.getElementById('btn-minigame-continue');
+        const replayAgainBtn = document.getElementById('btn-minigame-replay-again');
+
+        if (mode === 'archery') {
+            if (sealEl) sealEl.innerText = '🏹';
+            if (kickerEl) kickerEl.innerText = 'FRONTIER INVASION CRISIS';
+            if (titleEl) titleEl.innerText = '🏹 Frontier Defense: Repel the Invaders';
+            if (primaryStatEl) primaryStatEl.innerHTML = '🎯 Invaders Stopped: <span id="mg-hits" style="color:#fff;">0</span>';
+            if (controlsHintEl) controlsHintEl.innerHTML = '<strong>Controls:</strong> 🖱️ Aim with Mouse &amp; Click (or Tap) to fire arrows at advancing invaders!';
+            if (touchPadEl) touchPadEl.classList.add('hidden');
+            if (startBtn) startBtn.innerText = '🏹 Start 25-Second Invader Defense';
+            if (btnModeTreasury) btnModeTreasury.className = 'btn btn-secondary';
+            if (btnModeArchery) btnModeArchery.className = 'btn btn-gold';
+        } else {
+            if (sealEl) sealEl.innerText = '🪙';
+            if (kickerEl) kickerEl.innerText = 'ROYAL TREASURY CRISIS';
+            if (titleEl) titleEl.innerText = '🪙 Royal Treasury Crisis: Side-Scrolling Coin Run';
+            if (primaryStatEl) primaryStatEl.innerHTML = '🪙 Coins Collected: <span id="mg-coins" style="color:#fff;">0</span>';
+            if (controlsHintEl) controlsHintEl.innerHTML = '<strong>Controls:</strong> ⬅️➡️ / A-D to Run • ⬆️ / W / Space to Jump across platforms';
+            if (touchPadEl) touchPadEl.classList.remove('hidden');
+            if (startBtn) startBtn.innerText = '🪙 Start 25-Second Treasury Run';
+            if (btnModeTreasury) btnModeTreasury.className = 'btn btn-gold';
+            if (btnModeArchery) btnModeArchery.className = 'btn btn-secondary';
+        }
+
+        if (state.miniGameFreePlay) {
+            if (modeSwitcher) modeSwitcher.classList.remove('hidden');
+            introEl.innerHTML = mode === 'archery'
+                ? '<strong>Royal Free-Play Mode:</strong> Aim your bow and shoot down incoming waves of frontier raiders before they reach the castle gate!'
+                : '<strong>Royal Free-Play Mode:</strong> Sprint and leap across the scrolling stone ledges to collect silver <em>denarii</em> coins for the royal treasury before time runs out!';
+            if (continueBtn) continueBtn.innerText = '👑 Return to Final Legacy Screen';
+            if (replayAgainBtn) replayAgainBtn.classList.remove('hidden');
+        } else {
+            if (modeSwitcher) modeSwitcher.classList.add('hidden');
+            introEl.innerHTML = mode === 'archery'
+                ? '<strong>Urgent Frontier Alert!</strong> Raider warbands are advancing toward the border! Grab your bow and shoot down as many invaders as you can in 25 seconds to protect the realm and earn bonus Empire Points.'
+                : '<strong>Urgent Treasury Shortage!</strong> Recent campaigns have drained the royal coffers! Sprint and leap across the scrolling palace ramparts for 25 seconds to collect silver <em>denarii</em> coins and earn bonus Empire Points.';
+            if (continueBtn) continueBtn.innerText = 'Proceed to Next Chapter →';
+            if (replayAgainBtn) replayAgainBtn.classList.add('hidden');
+        }
+
+        document.getElementById('mg-timer').innerText = '25s';
+        document.getElementById('mg-score').innerText = '0';
+
+        initMiniGameCanvasSize();
+        drawMiniGameSplash();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function initMiniGameCanvasSize() {
+        const canvas = document.getElementById('royal-minigame-canvas');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = Math.max(600, Math.floor(rect.width || 800));
+        canvas.height = 360;
+    }
+
+    function drawMiniGameSplash() {
+        const canvas = document.getElementById('royal-minigame-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        const isArchery = state.miniGameMode === 'archery';
+
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, isArchery ? '#3b1818' : '#1e3a5f');
+        sky.addColorStop(1, isArchery ? '#6b3e2e' : '#4a6b82');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        // Stone ground
+        ctx.fillStyle = '#3d352e';
+        ctx.fillRect(0, h - 48, w, 48);
+        ctx.fillStyle = '#d4af37';
+        ctx.fillRect(0, h - 50, w, 3);
+
+        ctx.fillStyle = '#fdf8ec';
+        ctx.font = 'bold 23px Cinzel, Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+            isArchery ? 'FRONTIER WATCHTOWER: REPEL THE INVADERS' : 'AACHEN RAMPARTS: ROYAL TREASURY RUN',
+            w / 2,
+            h / 2 - 18
+        );
+        ctx.font = '17px Crimson Pro, Georgia, serif';
+        ctx.fillStyle = '#e5c668';
+        ctx.fillText(
+            isArchery
+                ? 'Aim with your mouse and click to shoot arrows at approaching raiders before time runs out!'
+                : 'Use Arrow Keys / WASD to run and jump across scrolling stone ledges to collect silver coins!',
+            w / 2,
+            h / 2 + 16
+        );
+    }
+
+    function triggerMiniGameJump() {
+        if (!mgState || !mgState.running || state.miniGameMode !== 'treasury') return;
+        if (mgState.player.onGround) {
+            mgState.player.vy = -13.2;
+            mgState.player.onGround = false;
+        }
+    }
+
+    function fireMiniGameArrow(clientX, clientY) {
+        if (!mgState || !mgState.running || state.miniGameMode !== 'archery') return;
+        const canvas = document.getElementById('royal-minigame-canvas');
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const tx = (clientX - rect.left) * scaleX;
+        const ty = (clientY - rect.top) * scaleY;
+
+        const px = mgState.archerX;
+        const py = mgState.archerY;
+        const angle = Math.atan2(ty - py, tx - px);
+        const speed = 15;
+
+        mgState.arrows.push({
+            x: px,
+            y: py,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            angle: angle
+        });
+    }
+
+    function startMiniGameRound() {
+        initMiniGameCanvasSize();
+        const canvas = document.getElementById('royal-minigame-canvas');
+        const w = canvas.width;
+        const h = canvas.height;
+        const groundY = h - 48;
+        const isArchery = state.miniGameMode === 'archery';
+
+        document.getElementById('minigame-start-bar').classList.add('hidden');
+        document.getElementById('minigame-summary-box').classList.add('hidden');
+
+        mgState = {
+            mode: state.miniGameMode,
+            running: true,
+            timeLeft: 25,
+            coinsCollected: 0,
+            targetsHit: 0,
+            score: 0,
+            scrollOffset: 0,
+            mouseX: w * 0.65,
+            mouseY: h * 0.5,
+            archerX: 68,
+            archerY: groundY - 78,
+            player: { x: 110, y: groundY - 48, w: 36, h: 48, vx: 0, vy: 0, onGround: true },
+            platforms: [
+                { x: w * 0.25, y: groundY - 78, w: 145, h: 15 },
+                { x: w * 0.58, y: groundY - 142, w: 155, h: 15 },
+                { x: w * 0.90, y: groundY - 88, w: 145, h: 15 },
+                { x: w * 1.22, y: groundY - 150, w: 150, h: 15 }
+            ],
+            coins: [],
+            invaders: [],
+            boulders: [],
+            arrows: [],
+            spawnTick: 0
+        };
+
+        // Wire canvas aim & fire listeners once
+        if (!canvas.dataset.bound) {
+            canvas.dataset.bound = '1';
+            canvas.addEventListener('mousemove', (e) => {
+                if (!mgState) return;
+                const rect = canvas.getBoundingClientRect();
+                mgState.mouseX = (e.clientX - rect.left) * (canvas.width / rect.width);
+                mgState.mouseY = (e.clientY - rect.top) * (canvas.height / rect.height);
+            });
+            canvas.addEventListener('mousedown', (e) => {
+                fireMiniGameArrow(e.clientX, e.clientY);
+            });
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches[0]) {
+                    fireMiniGameArrow(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+        }
+
+        if (isArchery) {
+            const hitsEl = document.getElementById('mg-hits');
+            if (hitsEl) hitsEl.innerText = '0';
+        } else {
+            const coinsEl = document.getElementById('mg-coins');
+            if (coinsEl) coinsEl.innerText = '0';
+        }
+        document.getElementById('mg-score').innerText = '0';
+        document.getElementById('mg-timer').innerText = '25s';
+
+        if (mgInterval) clearInterval(mgInterval);
+        mgInterval = setInterval(() => {
+            if (!mgState || !mgState.running) return;
+            mgState.timeLeft--;
+            document.getElementById('mg-timer').innerText = mgState.timeLeft + 's';
+            if (mgState.timeLeft <= 0) {
+                endMiniGameRound();
+            }
+        }, 1000);
+
+        if (mgAnimFrame) cancelAnimationFrame(mgAnimFrame);
+        const loop = () => {
+            if (!mgState || !mgState.running) return;
+            stepMiniGame();
+            renderMiniGame();
+            mgAnimFrame = requestAnimationFrame(loop);
+        };
+        mgAnimFrame = requestAnimationFrame(loop);
+    }
+
+    function stepMiniGame() {
+        const canvas = document.getElementById('royal-minigame-canvas');
+        const w = canvas.width;
+        const h = canvas.height;
+        const groundY = h - 48;
+
+        if (mgState.mode === 'treasury') {
+            const p = mgState.player;
+            const moveSpeed = 5.4;
+            if (mgKeys.left) p.vx = -moveSpeed;
+            else if (mgKeys.right) p.vx = moveSpeed;
+            else p.vx *= 0.78;
+
+            p.x += p.vx;
+            if (p.x < 12) p.x = 12;
+            if (p.x + p.w > w - 12) p.x = w - 12 - p.w;
+
+            const prevBottom = p.y + p.h;
+            p.vy += 0.62; // Gravity
+            p.y += p.vy;
+            p.onGround = false;
+
+            // Ground collision
+            if (p.y + p.h >= groundY) {
+                p.y = groundY - p.h;
+                p.vy = 0;
+                p.onGround = true;
+            }
+
+            // Side-scrolling stone ledges
+            const scrollSpeed = 2.8;
+            mgState.scrollOffset = (mgState.scrollOffset + scrollSpeed) % 64;
+            for (const plat of mgState.platforms) {
+                plat.x -= scrollSpeed;
+                if (plat.x + plat.w < -20) {
+                    plat.x = w + 40 + Math.random() * 60;
+                    plat.y = groundY - (75 + Math.random() * 85);
+                }
+                // One-way platform landing
+                if (
+                    p.vy >= 0 &&
+                    prevBottom <= plat.y + 8 &&
+                    p.y + p.h >= plat.y &&
+                    p.x + p.w > plat.x + 6 &&
+                    p.x < plat.x + plat.w - 6
+                ) {
+                    p.y = plat.y - p.h;
+                    p.vy = 0;
+                    p.onGround = true;
+                }
+            }
+
+            mgState.spawnTick++;
+            if (mgState.spawnTick % 32 === 0) {
+                const spawnOnPlatform = Math.random() < 0.55 && mgState.platforms.length > 0;
+                const refPlat = mgState.platforms[Math.floor(Math.random() * mgState.platforms.length)];
+                mgState.coins.push({
+                    x: w + 20,
+                    y: spawnOnPlatform ? refPlat.y - 26 : groundY - (28 + Math.random() * 110),
+                    r: 13,
+                    vx: -scrollSpeed,
+                    bob: Math.random() * Math.PI * 2
+                });
+            }
+
+            // Collect silver denarii coins
+            mgState.coins = mgState.coins.filter(c => {
+                c.x += c.vx;
+                c.bob += 0.12;
+                const cy = c.y + Math.sin(c.bob) * 4;
+                const hit =
+                    p.x < c.x + c.r &&
+                    p.x + p.w > c.x - c.r &&
+                    p.y < cy + c.r &&
+                    p.y + p.h > cy - c.r;
+                if (hit) {
+                    mgState.coinsCollected++;
+                    mgState.score += 10;
+                    const coinsEl = document.getElementById('mg-coins');
+                    if (coinsEl) coinsEl.innerText = mgState.coinsCollected;
+                    document.getElementById('mg-score').innerText = mgState.score;
+                    return false;
+                }
+                return c.x > -30;
+            });
+            return;
+        }
+
+        // ARCHERY FRONTIER DEFENSE MODE
+        mgState.spawnTick++;
+
+        // Spawn advancing ground, fast-sprinting soldiers, and airborne catapult boulders
+        if (mgState.spawnTick % 36 === 0) {
+            const roll = Math.random();
+            if (roll < 0.30) {
+                // Fast-moving sprinting/leaping scout soldier
+                mgState.invaders.push({
+                    x: w + 30,
+                    y: groundY - 46,
+                    w: 34,
+                    h: 46,
+                    vx: -(4.2 + Math.random() * 1.9),
+                    vy: -6.5,
+                    isFast: true
+                });
+            } else {
+                // Standard armored raider
+                mgState.invaders.push({
+                    x: w + 30,
+                    y: groundY - 50,
+                    w: 36,
+                    h: 50,
+                    vx: -(2.4 + Math.random() * 1.4),
+                    vy: 0,
+                    isFast: false
+                });
+            }
+        }
+
+        // Launch random incoming flaming catapult boulders in high arcs toward the watchtower
+        if (mgState.spawnTick % 82 === 0 || (mgState.spawnTick > 60 && Math.random() < 0.011)) {
+            const startX = w + 20;
+            const startY = groundY - (70 + Math.random() * 90);
+            const flightFrames = 115 + Math.random() * 25;
+            const targetX = 68;
+            const targetY = groundY - 78;
+            const gravity = 0.085;
+            const vx = (targetX - startX) / flightFrames;
+            const vy = (targetY - startY - 0.5 * gravity * flightFrames * flightFrames) / flightFrames;
+            mgState.boulders.push({
+                x: startX,
+                y: startY,
+                r: 17,
+                vx: vx,
+                vy: vy,
+                gravity: gravity,
+                spin: 0
+            });
+        }
+
+        // Update arrows & check hits against both raiders and airborne catapult boulders
+        mgState.arrows = mgState.arrows.filter(a => {
+            a.x += a.vx;
+            a.y += a.vy;
+            a.vy += 0.16; // realistic arrow gravity arc
+            a.angle = Math.atan2(a.vy, a.vx);
+
+            // Check airborne catapult boulder interception (+25 bonus points!)
+            for (let b = mgState.boulders.length - 1; b >= 0; b--) {
+                const rock = mgState.boulders[b];
+                const dist = Math.hypot(a.x - rock.x, a.y - rock.y);
+                if (dist <= rock.r + 9) {
+                    mgState.boulders.splice(b, 1);
+                    mgState.targetsHit++;
+                    mgState.score += 25;
+                    const hitsEl = document.getElementById('mg-hits');
+                    if (hitsEl) hitsEl.innerText = mgState.targetsHit;
+                    document.getElementById('mg-score').innerText = mgState.score;
+                    return false;
+                }
+            }
+
+            for (let i = mgState.invaders.length - 1; i >= 0; i--) {
+                const inv = mgState.invaders[i];
+                if (a.x > inv.x && a.x < inv.x + inv.w && a.y > inv.y && a.y < inv.y + inv.h) {
+                    const wasFast = inv.isFast;
+                    mgState.invaders.splice(i, 1);
+                    mgState.targetsHit++;
+                    mgState.score += wasFast ? 20 : 15;
+                    const hitsEl = document.getElementById('mg-hits');
+                    if (hitsEl) hitsEl.innerText = mgState.targetsHit;
+                    document.getElementById('mg-score').innerText = mgState.score;
+                    return false;
+                }
+            }
+            return a.x > -40 && a.x < w + 40 && a.y < groundY + 10;
+        });
+
+        // Update advancing invaders (with agile hops for fast scouts)
+        mgState.invaders = mgState.invaders.filter(inv => {
+            inv.x += inv.vx;
+            if (inv.isFast) {
+                inv.y += inv.vy;
+                inv.vy += 0.38;
+                if (inv.y >= groundY - inv.h) {
+                    inv.y = groundY - inv.h;
+                    inv.vy = Math.random() < 0.06 ? -7.5 : 0;
+                }
+            }
+            return inv.x > 95; // Stops at fortress wall
+        });
+
+        // Update incoming catapult boulders
+        mgState.boulders = mgState.boulders.filter(rock => {
+            rock.x += rock.vx;
+            rock.y += rock.vy;
+            rock.vy += rock.gravity;
+            rock.spin += 0.14;
+            return rock.x > 75 && rock.y < groundY + 10;
+        });
+    }
+
+    function renderMiniGame() {
+        const canvas = document.getElementById('royal-minigame-canvas');
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        const groundY = h - 48;
+        const isArchery = mgState.mode === 'archery';
+
+        // Sky backdrop
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, isArchery ? '#2e1515' : '#1b314d');
+        sky.addColorStop(1, isArchery ? '#5c3324' : '#4a6b82');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        // Distant stone battlements silhouette
+        ctx.fillStyle = 'rgba(20, 16, 13, 0.28)';
+        for (let bx = 0; bx < w + 80; bx += 80) {
+            const offset = isArchery ? bx : ((bx - mgState.scrollOffset * 0.4 + w + 80) % (w + 80)) - 40;
+            ctx.fillRect(offset, groundY - 95, 52, 95);
+            ctx.fillRect(offset + 6, groundY - 108, 16, 13);
+            ctx.fillRect(offset + 30, groundY - 108, 16, 13);
+        }
+
+        // Cobblestone Ground
+        ctx.fillStyle = '#3d352e';
+        ctx.fillRect(0, groundY, w, 48);
+        ctx.fillStyle = '#d4af37';
+        ctx.fillRect(0, groundY - 2, w, 3);
+
+        if (!isArchery) {
+            // Side-scrolling stone platforms
+            for (const plat of mgState.platforms) {
+                ctx.fillStyle = '#5c5044';
+                ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+                ctx.strokeStyle = '#d4af37';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+            }
+
+            // Silver Denarii Coins
+            for (const c of mgState.coins) {
+                const cy = c.y + Math.sin(c.bob) * 4;
+                ctx.beginPath();
+                ctx.arc(c.x, cy, c.r, 0, Math.PI * 2);
+                ctx.fillStyle = '#e5e7eb';
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#d4af37';
+                ctx.stroke();
+                ctx.fillStyle = '#5c1111';
+                ctx.font = 'bold 12px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('D', c.x, cy + 4);
+            }
+
+            // Frankish Ruler Character
+            const p = mgState.player;
+            // Royal Cape
+            ctx.fillStyle = '#8b1e1e';
+            ctx.fillRect(p.x - 4, p.y + 14, p.w + 8, p.h - 18);
+            // Tunic
+            ctx.fillStyle = state.avatarGender === 'Female' ? '#9e263b' : '#1e3a5f';
+            ctx.fillRect(p.x + 4, p.y + 12, p.w - 8, p.h - 12);
+            // Head
+            ctx.fillStyle = '#f3d2b3';
+            ctx.beginPath();
+            ctx.arc(p.x + p.w / 2, p.y + 9, 9, 0, Math.PI * 2);
+            ctx.fill();
+            // Golden Crown
+            ctx.fillStyle = '#d4af37';
+            ctx.fillRect(p.x + p.w / 2 - 8, p.y - 2, 16, 5);
+            return;
+        }
+
+        // ARCHERY MODE: Frankish Watchtower & Royal Archer
+        ctx.fillStyle = '#4a4138';
+        ctx.fillRect(24, groundY - 90, 68, 90);
+        ctx.strokeStyle = '#d4af37';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(24, groundY - 90, 68, 90);
+
+        // Archer figure atop tower
+        const ax = mgState.archerX;
+        const ay = mgState.archerY;
+        ctx.fillStyle = state.avatarGender === 'Female' ? '#9e263b' : '#1e3a5f';
+        ctx.fillRect(ax - 10, ay - 6, 20, 26);
+        ctx.fillStyle = '#f3d2b3';
+        ctx.beginPath();
+        ctx.arc(ax, ay - 12, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#d4af37';
+        ctx.fillRect(ax - 7, ay - 21, 14, 4);
+
+        // Aiming Bow & Sightline
+        const aimAngle = Math.atan2(mgState.mouseY - ay, mgState.mouseX - ax);
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(aimAngle);
+        ctx.strokeStyle = '#d4af37';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, -0.9, 0.9);
+        ctx.stroke();
+        ctx.restore();
+
+        // Advancing Raiders (Standard & Fast Sprinting Scouts)
+        for (const inv of mgState.invaders) {
+            if (inv.isFast) {
+                // Fast agile scout in crimson/gold cloak with speed trail
+                ctx.fillStyle = 'rgba(212, 175, 55, 0.25)';
+                ctx.fillRect(inv.x + inv.w, inv.y + 16, 16, 18);
+                ctx.fillStyle = '#b82525';
+                ctx.fillRect(inv.x + 6, inv.y + 13, inv.w - 12, inv.h - 13);
+                // Spear / Dagger glint
+                ctx.strokeStyle = '#fdf8ec';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(inv.x - 6, inv.y + 22);
+                ctx.lineTo(inv.x + 16, inv.y + 26);
+                ctx.stroke();
+            } else {
+                // Standard Armored Raider Tunic & Shield
+                ctx.fillStyle = '#6e1d1d';
+                ctx.fillRect(inv.x + 6, inv.y + 14, inv.w - 12, inv.h - 14);
+                ctx.beginPath();
+                ctx.arc(inv.x + 10, inv.y + 28, 11, 0, Math.PI * 2);
+                ctx.fillStyle = '#8c6d46';
+                ctx.fill();
+                ctx.strokeStyle = '#d4af37';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+            // Helmeted Head
+            ctx.fillStyle = inv.isFast ? '#e5c668' : '#9ca3af';
+            ctx.beginPath();
+            ctx.arc(inv.x + inv.w / 2, inv.y + 9, 8, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Incoming Flaming Catapult Boulders
+        for (const rock of mgState.boulders) {
+            // Fiery outer glow
+            ctx.beginPath();
+            ctx.arc(rock.x, rock.y, rock.r + 5, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 110, 20, 0.35)';
+            ctx.fill();
+
+            // Stone boulder core
+            ctx.save();
+            ctx.translate(rock.x, rock.y);
+            ctx.rotate(rock.spin);
+            ctx.beginPath();
+            ctx.arc(0, 0, rock.r, 0, Math.PI * 2);
+            ctx.fillStyle = '#4a433d';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#ff6b1a';
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Flying Arrows
+        for (const a of mgState.arrows) {
+            ctx.save();
+            ctx.translate(a.x, a.y);
+            ctx.rotate(a.angle);
+            ctx.strokeStyle = '#fdf8ec';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-14, 0);
+            ctx.lineTo(12, 0);
+            ctx.stroke();
+            ctx.fillStyle = '#d4af37';
+            ctx.beginPath();
+            ctx.moveTo(16, 0);
+            ctx.lineTo(9, -4);
+            ctx.lineTo(9, 4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+
+    function endMiniGameRound() {
+        if (!mgState) return;
+        mgState.running = false;
+        if (mgInterval) clearInterval(mgInterval);
+        if (mgAnimFrame) cancelAnimationFrame(mgAnimFrame);
+
+        const isArchery = mgState.mode === 'archery';
+        const summaryStat = isArchery
+            ? `stopped <strong>${mgState.targetsHit} advancing invaders</strong>`
+            : `collected <strong>${mgState.coinsCollected} silver coins</strong> for the royal treasury`;
+
+        if (state.miniGameFreePlay) {
+            document.getElementById('minigame-summary-text').innerHTML =
+                `You ${summaryStat} for a free-play challenge score of <strong>${mgState.score}</strong>! Play again, switch mini-games, or return to your Final Legacy Showcase.`;
+        } else {
+            const bonusPts = mgState.score >= 100 ? 2 : (mgState.score >= 40 ? 1 : 0);
+            state.points += bonusPts;
+            document.getElementById('hud-points').innerText = state.points;
+
+            document.getElementById('minigame-summary-text').innerHTML =
+                `You ${summaryStat} for a total crisis response score of <strong>${mgState.score}</strong>! ` +
+                (bonusPts > 0
+                    ? `<span style="color:#2e6930; font-weight:bold;">You earned +${bonusPts} Bonus Empire Point${bonusPts > 1 ? 's' : ''} for resolving the emergency!</span>`
+                    : `The crisis has passed as you prepare for the next chapter.`);
+        }
+
+        document.getElementById('minigame-summary-box').classList.remove('hidden');
+    }
+
+    function finishMiniGame() {
+        document.getElementById('screen-minigame').classList.add('hidden');
+        if (state.miniGameFreePlay) {
+            returnToFinalScreen();
+            return;
+        }
+        loadScenario(state.pendingNextRound);
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (!mgState || !mgState.running) return;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+            mgKeys.left = true;
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+            mgKeys.right = true;
+        } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') {
+            e.preventDefault();
+            triggerMiniGameJump();
+        }
+    });
+
+    window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+            mgKeys.left = false;
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+            mgKeys.right = false;
+        }
+    });
+
+    function showEnding() {
+        state.isCompleted = true;
+        document.getElementById('screen-outcome').classList.add('hidden');
+        document.getElementById('screen-ending').classList.remove('hidden');
+
+        const returnFinalBtn = document.getElementById('btn-return-final');
+        if (returnFinalBtn) returnFinalBtn.classList.remove('hidden');
+        const replayMgTopBtn = document.getElementById('btn-play-minigame-top');
+        if (replayMgTopBtn) replayMgTopBtn.classList.remove('hidden');
+        
+        document.getElementById('hud-progress').style.width = "100%";
+        document.getElementById('hud-points').innerText = state.points;
+
+        // Extract student's first name and craft a personalized Carolingian epithet
+        const firstName = (state.studentName || "Sovereign").trim().split(/\s+/)[0];
+        const epithetByStyle = {
+            Strategist: state.points >= 18 ? "the Great" : (state.points >= 13 ? "the Bold" : "the Steadfast"),
+            Scholar: state.points >= 18 ? "the Wise" : (state.points >= 13 ? "the Learned" : "the Thoughtful"),
+            Diplomat: state.points >= 18 ? "the Magnificent" : (state.points >= 13 ? "the Just" : "the Peacemaker")
+        };
+        const epithet = epithetByStyle[state.leadershipStyle] || (state.points >= 18 ? "the Great" : "the Wise");
+        const sovereignTitle = `${firstName} ${epithet}`;
+        
+        let endingImgKey = "titleCover";
+        let title = "";
+        let text = "";
+        let rank = "";
+        
+        if (state.points >= 18) {
+            endingImgKey = "sceneCh3";
+            rank = `${sovereignTitle.toUpperCase()} — IMPERIAL SOVEREIGN OF THE WEST (${state.points} Points)`;
+            title = `Ending: The Golden Age of ${sovereignTitle}`;
+            text = `Your wise, unified, and resolute leadership has forged an empire that echoes through millennia. By standardizing laws, spreading literacy, patronizing the arts, and securing the borders, you laid the blueprint for Western European civilization. History remembers you not just as a Frankish ruler, but as ${sovereignTitle}—unifier of the West.`;
+        } else if (state.points >= 13) {
+            endingImgKey = "sceneCh5";
+            rank = `${sovereignTitle.toUpperCase()} — BUILDER OF THE CAROLINGIAN REALM (${state.points} Points)`;
+            title = `Ending: The Reign of ${sovereignTitle}`;
+            text = `You ruled with tremendous energy, achieving great military triumphs and substantial institutional reforms. While constant border warfare strained your treasury and local nobles frequently tested your successors, your legacy as ${sovereignTitle}, builder of Western Europe, remains indisputable.`;
+        } else {
+            endingImgKey = "sceneCh2";
+            rank = `${sovereignTitle.toUpperCase()} — KEEPER OF THE FRAGILE CROWN (${state.points} Points)`;
+            title = `Ending: The Divided Realm of ${sovereignTitle}`;
+            text = `Your decisions often prioritized short-term compromises or local autonomy over lasting imperial cohesion. Rebellions persisted along the frontiers, and regional dukes quickly eroded central power. Though your reign laid early cultural seeds, your empire faced rapid division and instability in the generations that followed.`;
+        }
+        
+        document.getElementById('ending-img').src = getImgSrc(endingImgKey);
+        document.getElementById('ending-title').innerText = title;
+        document.getElementById('ending-text').innerText = text;
+        document.getElementById('legacy-rank-title').innerText = rank;
+        document.getElementById('legacy-score-summary').innerText = `Total Score: ${state.points} Empire Points | Outlook: The ${state.leadershipStyle} (${state.avatarGender} Sovereign)`;
+
+        // Populate Outfitted Ruler Avatar Showcase
+        const avatarKey = state.avatarGender === 'Female' ? 'avatarFemale' : 'avatarMale';
+        document.getElementById('ending-avatar-img').src = getImgSrc(avatarKey);
+        document.getElementById('ending-avatar-caption').innerText = `${sovereignTitle} • The ${state.leadershipStyle}`;
+
+        renderComparisonStudyChart();
+        updateRelicShelf();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const CHARLEMAGNE_FACTS = [
+        {
+            topic: "Saxon Frontier & Religion (772–804 AD)",
+            fact: "Waged the 32-year Saxon Wars, dismantled pagan shrines, and forced the Saxons to convert to Christianity and follow Frankish law to secure his northern border."
+        },
+        {
+            topic: "The Lombard Crisis in Italy (774 AD)",
+            fact: "Marched his army across the Alps, captured Pavia, deposed King Desiderius, and crowned himself 'King of the Lombards' with the Iron Crown."
+        },
+        {
+            topic: "Imperial Coronation in Rome (800 AD)",
+            fact: "Accepted the title 'Emperor of the Romans' from Pope Leo III on Christmas Day, 800 AD, while fiercely asserting his own independent royal authority."
+        },
+        {
+            topic: "Imperial Unity & Administration (802 AD)",
+            fact: "Partnered with the Church to standardize Christian law and dispatched pairs of royal inspectors (Missi Dominici — one count and one bishop) across the empire."
+        },
+        {
+            topic: "Expanding Literacy & Schools (789–805 AD)",
+            fact: "Issued the Admonitio Generalis decree ordering every monastery and cathedral to establish schools teaching reading, writing, grammar, and arithmetic."
+        },
+        {
+            topic: "Preserving Classical Texts (808 AD)",
+            fact: "Funded an empire-wide network of monastery scriptoriums using a clear, standardized lowercase script (Carolingian minuscule) to copy and save ancient manuscripts."
+        },
+        {
+            topic: "Succession & Partition of the Realm (813–843 AD)",
+            fact: "Followed traditional Frankish inheritance custom by planning to divide his empire among his sons (later carried out by his grandsons in the Treaty of Verdun in 843)."
+        }
+    ];
+
+    function renderComparisonStudyChart() {
+        const avatarKey = state.avatarGender === 'Female' ? 'avatarFemale' : 'avatarMale';
+        const studentAvatarImg = document.getElementById('chart-student-avatar-img');
+        const charlemagneImg = document.getElementById('chart-charlemagne-img');
+        if (studentAvatarImg) studentAvatarImg.src = getImgSrc(avatarKey);
+        if (charlemagneImg) charlemagneImg.src = getImgSrc('titleCover');
+
+        const titleEl = document.getElementById('chart-student-avatar-title');
+        const subEl = document.getElementById('chart-student-avatar-sub');
+        if (titleEl) titleEl.innerText = `${state.studentName || 'Your Sovereign'} (${state.avatarGender})`;
+        if (subEl) subEl.innerText = `Outlook: The ${state.leadershipStyle} • ${state.points} pts`;
+
+        const tbody = document.getElementById('comparison-chart-body');
+        if (!tbody) return;
+
+        tbody.innerHTML = SCENARIOS.map((scen, idx) => {
+            const ans = state.answers[idx];
+            const hist = CHARLEMAGNE_FACTS[idx];
+            const choiceClean = ans ? ans.choiceMade.replace(/^[ABC]\)\s*/, '') : 'No choice recorded';
+            const badgeHtml = ans
+                ? (ans.isHistorical
+                    ? `<span class="comparison-match-pill match">★ Matched Charlemagne (+${ans.pointsEarned} pts)</span>`
+                    : `<span class="comparison-match-pill alt">Different Path (+${ans.pointsEarned} pts)</span>`)
+                : '';
+            const justHtml = ans && ans.justification
+                ? `<div style="margin-top: 6px; font-size: 0.9rem; color: #4a3f35; font-style: italic;">“${ans.justification}”</div>`
+                : '';
+
+            return `
+                <tr>
+                    <td>
+                        <strong class="cinzel" style="color: var(--primary-dark); font-size: 0.88rem; display: block;">${scen.title}</strong>
+                        <span style="font-size: 0.85rem; color: #6b5844; font-weight: 600;">${hist.topic}</span>
+                    </td>
+                    <td>
+                        ${badgeHtml}
+                        <div><strong>You chose:</strong> ${choiceClean}</div>
+                        ${justHtml}
+                    </td>
+                    <td>
+                        <div><strong>Charlemagne's Action:</strong> ${hist.fact}</div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function buildComparisonTableHtmlForPrint() {
+        const avatarKey = state.avatarGender === 'Female' ? 'avatarFemale' : 'avatarMale';
+        const studentAvatarSrc = getImgSrc(avatarKey);
+        const charlemagneSrc = getImgSrc('titleCover');
+
+        const rowsHtml = SCENARIOS.map((scen, idx) => {
+            const ans = state.answers[idx];
+            const hist = CHARLEMAGNE_FACTS[idx];
+            const choiceClean = ans ? ans.choiceMade.replace(/^[ABC]\)\s*/, '') : 'No choice recorded';
+            const statusText = ans
+                ? (ans.isHistorical ? `★ Matched History (+${ans.pointsEarned} pts)` : `Alternative Path (+${ans.pointsEarned} pts)`)
+                : '';
+            const justText = ans && ans.justification ? `<div style="margin-top:4px; font-style:italic; color:#444;">“${ans.justification}”</div>` : '';
+            return `
+                <tr>
+                    <td style="border:1px solid #cbb99d; padding:8px; vertical-align:top;">
+                        <strong style="color:#5c1111;">${scen.title}</strong><br>
+                        <span style="font-size:0.85rem; color:#555;">${hist.topic}</span>
+                    </td>
+                    <td style="border:1px solid #cbb99d; padding:8px; vertical-align:top;">
+                        <div style="font-weight:bold; font-size:0.82rem; color:${ans && ans.isHistorical ? '#2e6930' : '#8b5a00'}; margin-bottom:3px;">${statusText}</div>
+                        <div>${choiceClean}</div>
+                        ${justText}
+                    </td>
+                    <td style="border:1px solid #cbb99d; padding:8px; vertical-align:top;">
+                        ${hist.fact}
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        return `
+            <table style="width:100%; border-collapse:collapse; margin-bottom:22px; font-size:0.92rem;">
+                <thead>
+                    <tr style="background:#231d18; color:#d4af37;">
+                        <th style="border:1px solid #6b5638; padding:10px; text-align:left; width:22%;">Chapter &amp; Issue</th>
+                        <th style="border:1px solid #6b5638; padding:10px; text-align:left; width:39%;">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <img src="${studentAvatarSrc}" style="width:42px; height:50px; object-fit:cover; object-position:top; border:1px solid #d4af37; border-radius:4px;">
+                                <div>
+                                    <div style="color:#fff;">${state.studentName} (${state.avatarGender})</div>
+                                    <div style="font-size:0.8rem; color:#d4af37;">Your Avatar • The ${state.leadershipStyle}</div>
+                                </div>
+                            </div>
+                        </th>
+                        <th style="border:1px solid #6b5638; padding:10px; text-align:left; width:39%;">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <img src="${charlemagneSrc}" style="width:42px; height:50px; object-fit:cover; object-position:top; border:1px solid #d4af37; border-radius:4px;">
+                                <div>
+                                    <div style="color:#fff;">Historical Charlemagne</div>
+                                    <div style="font-size:0.8rem; color:#d4af37;">What Actually Happened (768–814 AD)</div>
+                                </div>
+                            </div>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+            </table>
+        `;
+    }
+
+    function printStudyNotesOnly() {
+        const notesWindow = window.open('', '_blank');
+        if (!notesWindow) {
+            showInlineAlert('ending-alert', 'Pop-up blocked! Please allow pop-ups in your browser so your Study Notes sheet can open.');
+            return;
+        }
+        const comparisonTableHtml = buildComparisonTableHtmlForPrint();
+        notesWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Charlemagne Study Notes - ${state.studentName}</title>
+                <style>
+                    body { font-family: 'Georgia', serif; padding: 30px; color: #222; line-height: 1.45; }
+                    .no-print-bar { background: #231d18; color: #fff; border: 2px solid #d4af37; border-radius: 8px; padding: 10px 16px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+                    .no-print-btn { background: #d4af37; color: #231d18; border: none; padding: 7px 14px; font-family: 'Georgia', serif; font-weight: bold; border-radius: 6px; cursor: pointer; }
+                    .no-print-btn.secondary { background: #8b1e1e; color: #fff; }
+                    @media print { .no-print-bar { display: none !important; } body { padding: 12px; } }
+                    .header { border-bottom: 3px double #8b1e1e; padding-bottom: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; }
+                    h1 { color: #8b1e1e; margin: 0; font-size: 1.55rem; text-transform: uppercase; }
+                </style>
+            </head>
+            <body>
+                <div class="no-print-bar">
+                    <span><strong>Study Notes Chart Ready</strong> — Save as PDF or print for class notes.</span>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="no-print-btn" onclick="window.print()">🖨️ Print / Save PDF Notes</button>
+                        <button type="button" class="no-print-btn secondary" onclick="if (window.opener && !window.opener.closed) { window.opener.focus(); window.opener.returnToFinalScreen(); } window.close();">👑 Return to Game</button>
+                    </div>
+                </div>
+                <div class="header">
+                    <div>
+                        <h1>Being Charlemagne: Study Notes</h1>
+                        <div style="font-style:italic; color:#555;">Side-by-Side Comparison: Your Reign vs. Historical Charlemagne</div>
+                    </div>
+                    <div style="text-align:right; font-size:0.9rem;">
+                        <div><strong>Student:</strong> ${state.studentName}</div>
+                        <div><strong>Score:</strong> ${state.points} pts (${document.getElementById('legacy-rank-title').innerText.split('(')[0].trim()})</div>
+                    </div>
+                </div>
+                ${comparisonTableHtml}
+                <script>window.onload = function() { window.print(); }<\/script>
+            </body>
+            </html>
+        `);
+        notesWindow.document.close();
+    }
+
+    function returnToFinalScreen() {
+        if (!state.isCompleted) return;
+        document.querySelectorAll('.screen').forEach(el => el.classList.add('hidden'));
+        document.getElementById('screen-ending').classList.remove('hidden');
+        const showcase = document.querySelector('.final-legacy-showcase');
+        if (showcase) {
+            showcase.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    function printReport() {
+        const reflection = document.getElementById('final-reflection').value.trim();
+        if (!reflection) {
+            showInlineAlert('ending-alert', 'Please complete the Final Reflection question before printing or saving your report.');
+            return;
+        }
+        hideInlineAlert('ending-alert');
+
+        const returnBanner = document.getElementById('report-return-banner');
+        if (returnBanner) returnBanner.classList.remove('hidden');
+
+        const reportWindow = window.open('', '_blank');
+        if (!reportWindow) {
+            showInlineAlert('ending-alert', 'Pop-up blocked! Please allow pop-ups in your browser so your printable report can open.');
+            return;
+        }
+        
+        let answersHtml = state.answers.map((ans, idx) => `
+            <div style="border-bottom: 1px solid #ccc; padding-bottom: 14px; margin-bottom: 14px;">
+                <h3 style="margin: 0 0 4px 0; color: #8b1e1e;">Round ${idx + 1}: ${ans.round} (${ans.year} AD)</h3>
+                <p style="margin: 3px 0;"><strong>Consulted Advisors:</strong> ${ans.advisorsConsulted.join(', ') || 'None'}</p>
+                <p style="margin: 3px 0;"><strong>Decision:</strong> ${ans.choiceMade}</p>
+                <p style="margin: 3px 0;"><strong>Justification:</strong> <em>"${ans.justification}"</em></p>
+                <p style="margin: 3px 0; font-weight: bold; color: ${ans.isHistorical ? '#2e6930' : '#8b5a00'};">
+                    ${ans.isHistorical ? '★ Historical Match' : 'Alternative Approach'} — +${ans.pointsEarned} Points
+                </p>
+            </div>
+        `).join('');
+
+        let relicsHtml = state.relics.map(r => `<span style="background: #231d18; color: #d4af37; border: 1px solid #d4af37; padding: 4px 8px; border-radius: 4px; display: inline-block; margin: 3px; font-size: 0.85rem;">${r.icon} ${r.name}</span>`).join('');
+
+        reportWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Being Charlemagne Simulation Report - ${state.studentName}</title>
+                <style>
+                    body { font-family: 'Georgia', serif; padding: 36px; color: #222; line-height: 1.5; }
+                    .no-print-bar {
+                        background: #231d18;
+                        color: #fff;
+                        border: 2px solid #d4af37;
+                        border-radius: 8px;
+                        padding: 12px 18px;
+                        margin-bottom: 22px;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        gap: 12px;
+                        flex-wrap: wrap;
+                    }
+                    .no-print-btn {
+                        background: #d4af37;
+                        color: #231d18;
+                        border: none;
+                        padding: 8px 16px;
+                        font-family: 'Georgia', serif;
+                        font-weight: bold;
+                        border-radius: 6px;
+                        cursor: pointer;
+                        font-size: 0.95rem;
+                    }
+                    .no-print-btn.secondary {
+                        background: #8b1e1e;
+                        color: #fff;
+                    }
+                    @media print {
+                        .no-print-bar { display: none !important; }
+                    }
+                    .header { border-bottom: 4px double #8b1e1e; padding-bottom: 14px; margin-bottom: 22px; text-align: center; }
+                    .metadata { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; background: #fbf8f2; border: 1px solid #d2c1a5; padding: 14px; border-radius: 6px; margin-bottom: 22px; }
+                    h1 { color: #8b1e1e; margin: 0 0 4px 0; text-transform: uppercase; }
+                    h2 { color: #5c1111; margin-bottom: 10px; border-bottom: 1px solid #8b1e1e; padding-bottom: 4px; }
+                    .box { background: #faf5eb; border: 1px solid #d2c1a5; padding: 14px; border-radius: 6px; margin-bottom: 22px; }
+                </style>
+            </head>
+            <body>
+                <div class="no-print-bar">
+                    <span><strong>Simulation Report Ready</strong> — Save as PDF or print for your teacher.</span>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="no-print-btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+                        <button type="button" class="no-print-btn secondary" onclick="if (window.opener && !window.opener.closed) { window.opener.focus(); window.opener.returnToFinalScreen(); } window.close();">👑 Return to Final Legacy Screen</button>
+                    </div>
+                </div>
+
+                <div class="header">
+                    <h1>Being Charlemagne</h1>
+                    <div style="font-style: italic; letter-spacing: 1px;">Interactive Historical Simulation — Student Report</div>
+                </div>
+                
+                <div class="metadata">
+                    <div><strong>Student Name:</strong> ${state.studentName}</div>
+                    <div><strong>Date Completed:</strong> ${new Date().toLocaleDateString()}</div>
+                    <div><strong>Ruler Persona &amp; Style:</strong> ${state.avatarGender} Sovereign • The ${state.leadershipStyle}</div>
+                    <div><strong>Final Score:</strong> ${state.points} Empire Points</div>
+                </div>
+
+                <div class="box">
+                    <h2>Imperial Legacy Ranking</h2>
+                    <p style="font-size: 1.2rem; font-weight: bold; color: #8b1e1e; margin: 0 0 6px 0;">
+                        ${document.getElementById('legacy-rank-title').innerText}
+                    </p>
+                    <p style="margin: 0;">${document.getElementById('ending-text').innerText}</p>
+                    <div style="margin-top: 12px;">
+                        <strong>Relics Unlocked:</strong><br>
+                        ${relicsHtml}
+                    </div>
+                </div>
+
+                <h2>Side-by-Side Study Notes: Your Avatar vs. Charlemagne</h2>
+                ${buildComparisonTableHtmlForPrint()}
+
+                <h2>Simulation Log &amp; Advisor Counsel</h2>
+                ${answersHtml}
+
+                <div class="box">
+                    <h2>Final Reflection</h2>
+                    <p style="white-space: pre-line;">${reflection}</p>
+                </div>
+
+                <script>
+                    window.onload = function() { window.print(); }
+                <\/script>
+            </body>
+            </html>
+        `);
+        reportWindow.document.close();
+    }
+</script>
+
+</body>
+</html>
